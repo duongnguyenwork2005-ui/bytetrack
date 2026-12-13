@@ -1,74 +1,13 @@
-"""
-lost_association.py -- Giai doan B: ham chi phi lien ket thay the CHO RIENG
-track dang o trang thai LOST.
-
-===========================================================================
-VAN DE (da do o phaseB_iou_diagnosis.py)
-===========================================================================
-Tai thoi diem ByteTrack thu lien ket lai mot track da mat:
-    % IoU = 0   : KF 48.7% | EKF 54.3% | UKF 51.7%
-    % IoU < 0.2 : KF 69.6% | EKF 73.6% | UKF 74.4%   (nguong ghep cua ByteTrack)
-
-IoU co "vach dung": box du doan lech 70px va lech 400px deu cho IoU = 0 y het
-nhau. Ham chi phi mat hoan toan kha nang phan biet du doan tot voi du doan te
-o dung vung ma phan lon truong hop roi vao.
-
-===========================================================================
-HAI CACH THAY THE - VA HAI CAI BAY DA KIEM CHUNG BANG SO
-===========================================================================
-
---- BAY 1: khong duoc thay THANG DIoU vao cost = 1 - DIoU ---
-ByteTrack dung match_thresh = 0.8 tren cost = 1 - IoU, tuc can IoU > 0.2.
-DIoU <= 0 khi hai box KHONG giao nhau, nen cost = 1 - DIoU >= 1 > 0.8:
-    lech  70px: DIoU = -0.253 -> cost = 1.253  -> VAN BI TU CHOI
-    lech 400px: DIoU = -0.747 -> cost = 1.747  -> VAN BI TU CHOI
-=> Thay thang DIoU KHONG cuu duoc mot truong hop nao. Phai CHUAN HOA ve [0,1]:
-
-    pseudo_iou = (DIoU + 1) / 2      thuoc [0, 1]
-    cost       = 1 - pseudo_iou = (1 - DIoU) / 2
-
-Sau khi chuan hoa (da kiem chung):
-    lech  70px -> cost 0.626  NHAN     lech 250px -> cost 0.817  tu choi
-    lech 150px -> cost 0.741  NHAN     lech 400px -> cost 0.874  tu choi
-=> Gate gian ra toi ~150px nhung VAN co gradient va van tu choi du doan qua te.
-
---- BAY 2: gian no box roi tinh IoU thi TU LAM LOANG chinh no ---
-IoU chia cho HOP dien tich. Gian box du doan len k lan thi dien tich tang k^2,
-nen IoU toi da co the dat duoc chi con (dien tich detection)/(dien tich da gian):
-    k = 2 -> IoU toi da 0.250      k = 3 -> IoU toi da 0.111  < 0.2 !
-    k = 5 -> IoU toi da 0.040
-=> Gian 3x tro len thi KHONG BAO GIO vuot nguong 0.2 duoc, du du doan trung tam.
-Phai doi mau so: dung IoA (Intersection over Area cua DETECTION) thay vi IoU:
-
-    IoA = dien_tich_giao / dien_tich_detection
-
-IoA khong bi loang khi gian box track, va van bang 1.0 khi detection nam tron
-trong vung gate. Da kiem chung: k=2 nhan lech ~70px, k=3 nhan ~100px,
-k=5 nhan ~150px.
-
-===========================================================================
-HE SO GIAN NO TANG THEO SO FRAME DA MAT
-===========================================================================
-    k = min(1 + rate * so_frame_da_mat, k_max)
-
-Y nghia: cang mat lau thi do bat dinh vi tri cang lon, nen cang phai chap nhan
-vung tim kiem rong hon. Day la cach xap xi don gian cua viec noi gate theo
-trace(P) - dung so frame vi no de giai thich va khong phu thuoc cach dat Q.
-
-===========================================================================
-NGUYEN TAC THUC NGHIEM
-===========================================================================
-- Chi ap dung cho track LOST. Track dang Tracked giu NGUYEN IoU goc de khong
-  pha baseline.
-- Ap dung NHU NHAU cho ca 3 motion model (co ca ban cho KF + CV baseline),
-  giu dung nguyen tac chi motion model la bien nghien cuu.
-- Mac dinh TAT ca hai co. Bat qua file cau hinh .yaml cua tracker.
-"""
+"""lost association."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
-from ultralytics.trackers.basetrack import TrackState
-from ultralytics.trackers.utils import matching
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ul_backend import TrackState, matching  # noqa: E402
 
 
 def _tlwh_to_xyxy(b: np.ndarray) -> np.ndarray:

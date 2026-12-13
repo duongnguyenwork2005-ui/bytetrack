@@ -1,95 +1,4 @@
-"""
-ukf_ctrv.py -- Unscented Kalman Filter voi mo hinh chuyen dong CTRV.
-
-`UKFTrackerCTRV` KE THUA `EKFTrackerCTRV` de dung chung Y HET:
-    - ham chuyen trang thai f(x)        (mo hinh CTRV, ke ca xu ly omega ~ 0)
-    - ma tran nhieu qua trinh Q
-    - ma tran nhieu do R  (ham project)
-    - cach khoi tao initiate() va initiate_from_motion()
-
-=> Khac biet DUY NHAT giua EKF va UKF trong de tai nay la CACH TRUYEN HIEP
-   PHUONG SAI qua ham phi tuyen. Nho vay phep so sanh EKF vs UKF la tuyet doi
-   cong bang (khong lan bat ky bien nao khac).
-
-
-===========================================================================
-1. Y TUONG: TAI SAO KHONG DUNG JACOBIAN?
-===========================================================================
-EKF tuyen tinh hoa f quanh MOT diem (diem uoc luong hien tai) roi dung
-Jacobian de truyen hiep phuong sai:
-        P' = F P F^T + Q
-Cach nay bo qua moi thanh phan bac >= 2 cua f. Khi f cong manh (xe re gap,
-omega lon) hoac khi do bat dinh P lon (bi che khuat lau), xap xi bac 1 sai nhieu.
-
-UKF khong tuyen tinh hoa gi ca. Thay vao do no:
-    1. Chon mot bo diem dai dien (SIGMA POINT) mo ta dung ky vong va hiep
-       phuong sai cua phan bo hien tai.
-    2. Cho TUNG diem di qua ham f PHI TUYEN THAT (khong xap xi).
-    3. Tinh lai ky vong va hiep phuong sai tu dam may diem da bien doi.
-
-Ket qua chinh xac toi bac 3 cua khai trien Taylor voi phan bo Gaussian
-(so voi bac 1 cua EKF), va KHONG can tinh dao ham -> khong the sai Jacobian.
-
-
-===========================================================================
-2. SINH SIGMA POINT (Unscented Transform co ti le)
-===========================================================================
-Voi n = 9 chieu trang thai, sinh 2n + 1 = 19 diem:
-
-        lambda = alpha^2 * (n + kappa) - n
-        L = cholesky( (n + lambda) * P )        (ma tran tam giac duoi)
-
-        X[0]     = x
-        X[i]     = x + L[:, i-1]        voi i = 1..n
-        X[n+i]   = x - L[:, i-1]        voi i = 1..n
-
-Trong so (khac nhau cho ky vong va hiep phuong sai):
-
-        Wm[0] = lambda / (n + lambda)
-        Wc[0] = lambda / (n + lambda) + (1 - alpha^2 + beta)
-        Wm[i] = Wc[i] = 1 / ( 2 * (n + lambda) )        voi i >= 1
-
-CHON THAM SO - xem config.py muc UKF_ALPHA. Tom tat: dung alpha = 1, kappa = 0
-(lambda = 0). Gia tri "mac dinh sach giao khoa" alpha = 1e-3 LAM HONG bo loc khi
-n = 9 vi n + lambda -> 0 (chia cho 0, trong so no len 10^6).
-
-
-===========================================================================
-3. DIEM CAN CAN THAN NHAT: THETA LA GOC, KHONG PHAI SO THUC
-===========================================================================
-Khi tinh ky vong co trong so cua cac sigma point, thanh phan theta KHONG
-duoc lay trung binh cong thong thuong.
-
-VI DU HONG: hai goc +179 do va -179 do thuc chat chi cach nhau 2 do, nhung
-trung binh cong cua chung la 0 do - lech han 180 do so voi thuc te!
-
-CACH DUNG (trung binh vong / circular mean):
-
-        theta_mean = atan2( sum(Wm_i * sin(theta_i)) , sum(Wm_i * cos(theta_i)) )
-
-Tuong tu, khi tinh hieu (Y_i - x_mean) de lap hiep phuong sai, thanh phan
-theta phai duoc goi ve [-pi, pi) truoc khi binh phuong, neu khong mot cap goc
-sat nhau vat qua bien +-pi se tao ra sai so gia ~ 2*pi.
-
-Day la loi kinh dien cua UKF co bien goc, tuong duong ve muc do nguy hiem voi
-loi chia cho 0 tai omega ~ 0 cua EKF. Ca hai deu co unit test rieng.
-
-
-===========================================================================
-4. VE BUOC UPDATE
-===========================================================================
-Mo hinh do cua ta TUYEN TINH: z = H x voi H la ma tran chon [cx, cy, a, h].
-Voi ham tuyen tinh, Unscented Transform tra ve KET QUA DUNG BANG phep bien
-doi tuyen tinh thong thuong => buoc update cua UKF trung khit voi KF/EKF.
-
-Script van cai dat DAY DU buoc update bang sigma point (dung dinh nghia UKF)
-chu khong di duong tat, va co unit test kiem chung rang no khop voi buoc
-update cua EKF toi sai so may (~1e-10). Nho vay:
-    - Trinh bay trong luan van dung la mot UKF hoan chinh.
-    - Dong thoi chung minh duoc cai dat khong co loi.
-
-=> Moi khac biet ve KET QUA giua EKF va UKF deu den tu buoc PREDICT.
-"""
+"""ukf ctrv."""
 from __future__ import annotations
 
 import sys
@@ -112,8 +21,10 @@ class UKFTrackerCTRV(EKFTrackerCTRV):
 
     def __init__(self, dt: float | None = None,
                  alpha: float | None = None, beta: float | None = None,
-                 kappa: float | None = None):
-        super().__init__(dt=dt)
+                 kappa: float | None = None, **ctrv_kwargs):
+        # `ctrv_kwargs`: std_theta, std_omega, init_std_* ... chuyen nguyen cho
+        # EKFTrackerCTRV de EKF va UKF luon dung CUNG bo tham so nhieu / khoi tao.
+        super().__init__(dt=dt, **ctrv_kwargs)
         self.alpha = config.UKF_ALPHA if alpha is None else alpha
         self.beta = config.UKF_BETA if beta is None else beta
         self.kappa = config.UKF_KAPPA if kappa is None else kappa
