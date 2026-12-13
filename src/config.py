@@ -1,9 +1,4 @@
-"""
-config.py — Cau hinh tap trung cho toan bo pipeline UA-DETRAC.
-
-Moi script khac deu import tu day de tranh hard-code duong dan / hang so.
-Neu ban doi cho luu dataset, chi can sua o FILE NAY.
-"""
+"""Runtime constants and local data paths."""
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
