@@ -1,0 +1,17 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\captionof{table}{RoundaboutHD ở nhịp gốc và một phần ba nhịp gốc.}\label{tab:round-native}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Nhịp & Bộ lọc & HOTA (\%) & IDSW & FN & \shortstack{IDSW\\nhóm rẽ} & \shortstack{FN\\nhóm rẽ}\\\midrule
+Gốc & KF & 47,47 & 1\,146 & 82\,158 & 31 & 2\,692\\
+Gốc & EKF & 47,11 & 1\,208 & 82\,322 & 44 & 2\,701\\
+Gốc & UKF & 47,08 & 1\,212 & 82\,378 & 39 & 2\,705\\
+Gốc & PF & 47,16 & 1\,213,67 & 82\,344,33 & 32,67 & 2\,699,33\\
+Một phần ba & KF & 40,31 & 937 & 35\,706 & 77 & 1\,177\\
+Một phần ba & EKF & 40,96 & 810 & 34\,700 & 85 & 1\,176\\
+Một phần ba & UKF & 41,00 & 823 & 34\,711 & 86 & 1\,169\\
+Một phần ba & PF & 41,08 & 803,67 & 34\,655,67 & 83,33 & 1\,169,67\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize
+Cùng bốn camera, điểm vào trên 0,10, high và ngưỡng khởi tạo 0,25. Buffer gốc 18, lấy mẫu 6. Nhóm rẽ dùng nhãn đổi hướng ảnh ít nhất $25^\circ$, bỏ 3\,000 khung đầu như quy tắc gốc; nhịp gốc có 13\,509 khung--xe, nhịp thưa có 4\,508. Số đếm ở hai nhịp có mẫu số khác nhau. PF: trung bình ba seed. Nguồn: \hyperref[exp:dc-kichban]{TN8}.
+\end{minipage}\end{minipage}\par\smallskip

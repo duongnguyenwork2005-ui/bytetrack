@@ -1,80 +1,57 @@
-# YOLO + ByteTrack: KF, EKF, UKF và PF
+# Khóa luận: theo dõi phương tiện với ByteTrack trên Jetson Nano
 
-Chương trình theo dõi phương tiện trong video, dùng YOLO để phát hiện và ByteTrack để duy trì ID. Có bốn lựa chọn bộ lọc chuyển động: KF, EKF, UKF và PF Cartesian 100 hạt.
+**Nguyễn Hữu Thái Dương · Đại học Công nghệ, ĐHQGHN · Hướng dẫn: TS. Hoàng Gia Hưng**
+**Kết quả bảo vệ: 9,25/10.**
 
-## Cài đặt
+Tên đề tài: *Nghiên cứu đánh giá hiệu năng các bộ lọc ước lượng trạng thái phi tuyến trong bài toán theo dõi phương tiện giao thông trên nền tảng nhúng Jetson Nano*.
 
-Python 3.11, Windows hoặc Linux. Cài PyTorch phù hợp GPU/CPU của máy, sau đó:
+Hệ thống dùng YOLO phát hiện phương tiện, ByteTrack duy trì ID và bốn cấu hình ước lượng chuyển động: KF, EKF, UKF, PF Cartesian 100 hạt. Kho này cung cấp bản khóa luận đã bảo vệ, mã chạy video và mã nghiên cứu.
 
-```bash
-pip install -r requirements.txt
-```
+## Bắt đầu bằng một liên kết
 
-## Chạy
-
-```bash
-python app.py --source video.mp4 --filter kf --frames 50
-python app.py --source video.mp4 --filter ekf --frames 50
-python app.py --source video.mp4 --filter ukf --frames 50
-python app.py --source video.mp4 --filter pf --frames 50
-```
-
-Nếu chưa chỉ định `--weights`, lần chạy đầu tải YOLOv8n COCO vào `models/` và cần Internet. Muốn dùng mô hình riêng:
-
-```bash
-python app.py --source video.mp4 --weights models/custom.pt --filter ukf
-```
-
-`--classes` nhận ID lớp trong chính checkpoint; mặc định tự tìm lớp phương tiện theo tên, nên COCO và mô hình năm lớp có thể có ID khác nhau. `--device cpu` để chạy CPU; `--no-show` để chỉ xuất kết quả; `--fps 25` khi đầu vào là thư mục ảnh. Nhấn `q` để dừng hoặc `SPACE` để tạm dừng cửa sổ.
-
-PF dùng kernel C float64: Windows cần Visual Studio C++ Build Tools, Linux cần `cc` hoặc `gcc`. Chương trình tự dựng kernel khi chạy PF lần đầu; KF/EKF/UKF không cần trình biên dịch. Không kèm binary phụ thuộc máy.
-
-## Đầu ra
-
-Mỗi lượt ghi một thư mục riêng trong `outputs/`: video có hộp và ID, `data/` chứa MOT, `data_cls/` chứa lớp, `timing/` và `pipeline/` chứa thời gian xử lý, `run_meta.json` ghi tham số và mã băm mô hình. Không ghi đè thư mục đã có.
-
-## Mã nguồn
-
-| Vị trí | Vai trò |
+| Bạn muốn | Bấm vào đây |
 |---|---|
-| app.py | Điểm vào và tham số chạy |
-| src/track_video_file.py | Đọc video/ảnh, suy luận và hiển thị |
-| src/run_tracking.py | Vòng lặp theo dõi dùng chung |
-| src/tracker_ctrv.py | Tích hợp bộ lọc vào ByteTrack |
-| src/ekf_ctrv.py, ukf_ctrv.py | EKF, UKF và mô hình CTRV |
-| src/pf_ctrv.py, rbpf_ctrv.py, particle/ | Bộ lọc hạt và kernel C |
-| src/association/ | Hàm chi phí liên kết tùy chọn |
-| configs/ | Cấu hình của bốn bộ lọc |
-| third_party/ | Phần tracker NumPy và giấy phép upstream |
+| **Chạy thử trên trình duyệt, không cài trên máy** | **[▶ Mở Google Colab](https://colab.research.google.com/github/duongnguyenwork2005-ui/bytetrack/blob/main/notebooks/Chay_thu_ByteTrack.ipynb)** |
+| Đọc khóa luận PDF | [Tải/mở PDF](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/Khoa_luan_Nguyen_Huu_Thai_Duong.pdf) |
+| Xem slide bảo vệ | [Tải PowerPoint](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/Slide_bao_ve_Nguyen_Huu_Thai_Duong.pptx) |
+| Cài và chạy trên Windows/Linux | [Hướng dẫn từng bước](docs/CAI_DAT.md) |
+| Tải trọn bộ bản công bố | [Bản phát hành v1.0-thesis-2026](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) |
 
-Repo công khai chứa mã chạy hệ thống, không kèm luận văn, dữ liệu, checkpoint mixed5, bảng kết quả hoặc hồ sơ nghiên cứu. Tự cung cấp video và trọng số riêng nếu muốn dùng lại điều kiện thực nghiệm. Kết quả với YOLOv8n COCO mặc định không đại diện cho kết quả của checkpoint mixed5.
+**Chạy bằng Colab:** mở link → đăng nhập Google → bấm ▶ từng ô từ trên xuống → chọn video của bạn → chọn KF/EKF/UKF/PF → chạy → xem và tải kết quả. GPU là tùy chọn; có thể dùng CPU. Ô cài đặt tự tải mã và thư viện; không cần Conda, Git hay C++ trên máy cá nhân. [Hướng dẫn Colab có hình dung từng bước](docs/COLAB.md).
 
-Môi trường Jetson/TensorRT không nằm trong bản ứng dụng PC này. Phần tracker NumPy được giữ trong `third_party/ultralytics_trackers`, kèm provenance và bản giấy phép AGPL-3.0-or-later đầy đủ. Thư viện cài qua pip có giấy phép riêng.
+## Chạy trên máy cá nhân
 
-## Ghi chú cho người phát triển tiếp
+Tải [mã nguồn ZIP](https://github.com/duongnguyenwork2005-ui/bytetrack/archive/refs/heads/main.zip), giải nén, cài Python 3.11 theo [hướng dẫn](docs/CAI_DAT.md).
 
-README này là điểm đọc chung của repo. Các tệp Python/YAML là mã và cấu hình; các LICENSE/PROVENANCE giữ thông tin thư viện upstream.
-
-Luồng chính: `app.py` kiểm đầu vào và chọn bộ lọc → `track_video_file.py` đọc ảnh/video và gọi YOLO → `det_cache.filter_dets` lọc hộp → `run_tracking.track_video` cập nhật tracker → bộ lọc dự đoán/hiệu chỉnh → ghi hộp, lớp và ID. `tracker_ctrv.py` cung cấp các lớp quỹ đạo; `ul_backend.py` chọn lớp ByteTrack nền. Các adapter dữ liệu trong `mot_datasets` cung cấp FrameRef và giao diện chuỗi ảnh, không mang theo dữ liệu.
-
-Các bộ lọc nhận cùng dạng phép đo hộp tâm, tỷ lệ và chiều cao. KF dùng trạng thái tuyến tính; EKF/UKF dùng CTRV; PF lấy mẫu tốc độ quay và giữ các trạng thái Gaussian có điều kiện. `particle/gaussian.py` chuyển điểm tin cậy hiện tại vào nhiễu đo của KF/EKF/UKF. `particle/confidence.py` cùng `predicted_noise.py` làm phần tương ứng cho PF. Không bỏ các context manager này khi đổi điểm vào nếu muốn giữ cùng đường xử lý hiện tại.
-
-Mặc định lọc detection có điểm **>0,25**, giữ tối đa 300 hộp; tracker high/low/new là 0,25/0,1/0,25 và match 0,8. Vì lọc trước tracker ở 0,25, vùng điểm 0,1–0,25 không được chuyển vào vòng ghép thấp của ByteTrack trong cấu hình này. Buffer hiệu lực quy đổi từ 1,2 giây theo FPS đầu vào; các khoảng thời gian đi qua được cập nhật theo bước. Các ngưỡng trong YAML và ngưỡng lọc đầu vào là hai vị trí khác nhau.
-
-ID là cục bộ trong từng lượt chạy. Tạo tracker mới và reset bộ đếm cho mỗi video; không nối hai video bằng cùng instance. PF dùng `--seed` (mặc định 0); so sánh các biến thể bằng cùng đầu vào, mô hình và điều kiện lọc. Không đổi tên kết quả COCO thành mixed5 và không lấy điểm một đoạn ngắn để đại diện cho toàn tập.
-
-MOT xuất 7 cột: `frame,id,left,top,width,height,conf`; frame bắt đầu 1. `data_cls` lưu lớp theo frame/ID. Các thông số thời gian nằm trong CSV và metadata; FPS có hoặc không khởi tạo/warm-up là hai phạm vi khác nhau. Dữ liệu đầu vào hoặc trọng số riêng không được commit; thư mục outputs là sản phẩm máy sinh.
-
-Để thêm bộ lọc: viết lớp lọc/quỹ đạo tương thích, đăng ký `tracker_type` ở `run_tracking.tracker_registry` hoặc `tracker_ctrv.register`, thêm YAML và lựa chọn CLI trong app.py. Giữ hợp đồng hộp dự đoán và vòng đời liên kết. Kiểm số hữu hạn, reset ID, frame trống, bước thời gian và tính xác định khi cố định seed trước khi so điểm tracking. Chỉ thay tham số của phép so khi ghi rõ điều kiện mới.
-
-Đường chạy được kiểm trên Windows/Python 3.11 với Ultralytics 8.4.141, PyTorch 2.6.0+cu124; Linux có nhánh dựng kernel C nhưng chưa được chạy trên máy Linux trong lượt công bố này. PF native cần thư viện phù hợp nền tảng; nếu compiler không có, dùng KF/EKF/UKF trước hoặc cài compiler. Lần khởi tạo CUDA đầu tiên thường chậm hơn các frame tiếp theo.
-
-Phần mở rộng dataset, backend NumPy và các tùy chọn liên kết vẫn là mã hỗ trợ. Điểm vào công khai được hỗ trợ ở đây là `app.py` với video hoặc thư mục ảnh. Không có giao diện Jetson, bộ chạy huấn luyện hay công cụ chấm HOTA toàn tập trong bản runtime tối giản này.
-
-## Kiểm tra sau khi sửa mã
+Windows: bấm đúp **`setup_windows.bat`**, rồi **`run_windows.bat`** và chọn video. Linux: chạy `bash setup_linux.sh`, sau đó dùng lệnh dưới đây.
 
 ```bash
-python -m unittest discover -s tests -v
+python scripts/download_assets.py --model
+python app.py --source video.mp4 --weights models/yolov8n_mixed5_interp50.pt --filter kf --conf-min 0.10 --frames 300
 ```
 
-Bộ kiểm tra tạo chuỗi hộp tổng hợp, có hai frame trống; xác nhận ID liên tục, reset ID giữa hai lượt chạy, kết quả hữu hạn và tái lập khi cố định seed cho bốn bộ lọc. Không cần dataset hoặc trọng số. Test PF sẽ báo skip nếu không dựng được kernel C; khi cần kiểm PF, cài compiler rồi chạy lại. Bộ kiểm này xác minh hành vi phần mềm, không thay phép đánh giá HOTA toàn tập.
+Sau khi cài, hãy dùng Python trong `.venv` (Windows: `.venv\Scripts\python.exe`; Linux: `.venv/bin/python`). Đổi `kf` thành `ekf`, `ukf` hoặc `pf` để chọn bộ lọc. PF trên Windows cần thêm C++ Build Tools; dùng Colab nếu muốn chạy PF ngay. [Các lệnh, nơi lưu kết quả và cách xử lý lỗi](docs/CAI_DAT.md).
+
+## Tài liệu và mô hình
+
+| Thành phần | Vị trí |
+|---|---|
+| PDF, slide, gói LaTeX/PDF nguyên bản | [Releases](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) |
+| Nguồn LaTeX, bảng và hình của bản công bố | [thesis/latex](thesis/latex), [cách biên dịch](docs/KHOA_LUAN.md) |
+| Checkpoint YOLOv8n mixed5 50/50 dùng trong quyển | [Tải checkpoint](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/yolov8n_mixed5_interp50.pt), SHA256 trong [manifest](publication/assets.json) |
+| Mã huấn luyện, xử lý dữ liệu, chấm điểm, Jetson và các công cụ nghiên cứu | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/research-source.zip), [hướng dẫn nghiên cứu](docs/TAI_LAP.md) |
+| Nguồn dữ liệu và phạm vi tái lập | [Dữ liệu/thực nghiệm](docs/TAI_LAP.md) |
+| Mã chạy PC và kiểm thử | [Hướng dẫn mã nguồn](docs/DEVELOPER.md) |
+| Các tệp đã công bố và mã SHA256 | [publication/assets.json](publication/assets.json) |
+
+Video, ảnh và nhãn đầy đủ của các bộ dữ liệu được tải từ nguồn gốc theo điều kiện của từng bộ, không đi kèm Git clone. Bản công bố chứa hình minh họa trong khóa luận; quyền của nguồn hình/dữ liệu được giữ theo trích dẫn. Các tệp tạm, bản sao lưu cũ, môi trường máy và thông tin đăng nhập không thuộc bản công bố.
+
+## Phạm vi của bản chạy thử
+
+Notebook và ví dụ trên dùng checkpoint mixed5 đã công bố, tiền lọc `>0,10`, ngưỡng cao/thấp/tạo mới `0,25/0,10/0,25`. `app.py` giữ mặc định cũ `>0,25` để tương thích; muốn thực hiện đủ hai bước ghép như phép so chính trên PC, truyền **`--conf-min 0.10`**. Nếu bỏ `--weights`, chương trình tải YOLOv8n COCO; kết quả đó khác checkpoint của khóa luận.
+
+Chạy một video cá nhân giúp kiểm tra hệ thống. Để chấm HOTA/IDF1 và so lại số liệu trong quyển cần đủ nhãn, split, cấu hình và giao thức đánh giá; xem [phạm vi tái lập](docs/TAI_LAP.md). Bản Colab/PC không phải phép đo tốc độ TensorRT trên Jetson Nano.
+
+## Giấy phép và ghi nhận nguồn
+
+Mã ứng dụng được công bố theo [AGPL-3.0](LICENSE), cùng các thông báo nguồn tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Tài liệu khóa luận, slide, checkpoint và dữ liệu bên thứ ba có phạm vi riêng được nêu tại đó. Khi sử dụng kết quả nghiên cứu, vui lòng trích dẫn [thông tin khóa luận](CITATION.cff).

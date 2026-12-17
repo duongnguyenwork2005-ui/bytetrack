@@ -1,0 +1,41 @@
+\section{Theo dõi đa đối tượng}\label{sec:mot-co-so}
+\subsection{Biểu diễn đối tượng và quỹ đạo}
+Hộp, ID và quỹ đạo minh họa trong Hình~\ref{fig:tracking-overview-example} được biểu diễn bằng các đại lượng sau. Tại khung hình $k$, ký hiệu tập phát hiện là
+\begin{equation}
+ \mathcal D_k=\{d_k^j\}_{j=1}^{M_k},\qquad
+ d_k^j=(\mathbf b_k^j,s_k^j,\ell_k^j),
+ \label{eq:phát hiện-set}
+\end{equation}
+trong đó $M_k$ là số phát hiện, $\mathbf b_k^j$ là hộp giới hạn, $s_k^j$ là điểm tin cậy và $\ell_k^j$ là nhãn lớp. Với hộp có hai góc $(x_1,y_1)$ và $(x_2,y_2)$, tâm và kích thước được xác định bởi
+\begin{equation}
+ c_x=\frac{x_1+x_2}{2},\quad c_y=\frac{y_1+y_2}{2},\quad
+ w=x_2-x_1,\quad h=y_2-y_1.
+ \label{eq:box-conversion}
+\end{equation}
+Một cách biểu diễn phép đo hộp sử dụng tâm, tỷ lệ và chiều cao là
+\begin{equation}
+ \mathbf z_k=[c_x,c_y,a,h]^{\mathsf T},\qquad a=\frac{w}{h},\quad h>0.
+ \label{eq:measurement-xyah}
+\end{equation}
+Trong đó, $c_x,c_y,h$ có đơn vị pixel và $a$ là tỷ lệ không có đơn vị. Phép đo và hộp dự đoán cần được đưa về cùng hệ tọa độ trước khi tính độ tương đồng. Nhãn lớp và điểm tin cậy được giữ trong dữ liệu phát hiện, ngoài vector~\eqref{eq:measurement-xyah}. Điểm tin cậy cho biết mức tin cậy của kết quả phát hiện; muốn dùng nó để mô tả phương sai sai số đo cần có bước hiệu chuẩn.
+Mỗi quỹ đạo giữ mã định danh, lịch sử quan sát và trạng thái ước lượng. Trạng thái có thể gồm vận tốc hoặc hướng chuyển động mà bộ phát hiện không quan sát trực tiếp. Các đại lượng này được ước lượng từ chuỗi phép đo và mô hình động học.
+
+\subsection{Dự đoán, liên kết dữ liệu và quản lý quỹ đạo}
+Trước khi xử lý phép đo mới, bộ theo dõi dự đoán trạng thái các quỹ đạo hiện có. Dự đoán cung cấp vị trí dự kiến để tính chi phí liên kết. Chi phí có thể dựa trên hình học hộp, chuyển động hoặc đặc trưng ngoại hình; việc lựa chọn thông tin phụ thuộc thiết kế bộ theo dõi \cite{sort}.
+Độ tương đồng hình học giữa hộp dự đoán $B_i$ của quỹ đạo $i$ và hộp phát hiện $D_j$ được đo bởi
+\begin{equation}
+ \operatorname{IoU}(B_i,D_j)=\frac{|B_i\cap D_j|}{|B_i\cup D_j|}.
+ \label{eq:iou-general}
+\end{equation}
+Một dạng chi phí liên kết là $C_{ij}=1-\operatorname{IoU}(B_i,D_j)$. 
+Để mô tả cả trường hợp không được ghép, có thể mở rộng ma trận chi phí bằng các nút giả và thu được ma trận vuông $\widetilde C$. Với biến gán $A_{ij}\in\{0,1\}$, dạng bài toán gán đầy đủ là
+\begin{equation}
+ \min_{A}\sum_{i,j}\widetilde C_{ij}A_{ij},\qquad
+ \sum_j A_{ij}=1,\quad \sum_i A_{ij}=1,
+ \label{eq:assignment}
+\end{equation}
+trong đó các chỉ số chạy trên ma trận mở rộng; ghép với nút giả biểu thị quỹ đạo hoặc phát hiện thật không được ghép. Bộ giải thực tế có thể xử lý trực tiếp ma trận chữ nhật với giới hạn chi phí và trả cả các phần tử chưa ghép. Mỗi phát hiện thật chỉ thuộc tối đa một quỹ đạo trong bước đang xét. Phép gán được giải đồng thời, nên thay đổi hộp dự đoán của một xe có thể đổi kết quả ghép của xe khác.
+Phép gán tuyến tính có thể được giải bằng thuật toán Hungarian, như trong SORT \cite{sort}. Các điều kiện loại cặp ghép được áp dụng để tránh chấp nhận những quan sát quá khác với dự đoán. Sau khi ghép, bộ lọc dùng phép đo đã được gán để hiệu chỉnh trạng thái. Phân biệt hai công việc này giúp xác định lỗi đến từ dự đoán hay từ quyết định liên kết.
+
+Sau bước liên kết, một phát hiện chưa được ghép có thể tạo ứng viên quỹ đạo mới. Bộ theo dõi có thể yêu cầu thêm quan sát trước khi xác nhận ứng viên để hạn chế quỹ đạo do phát hiện sai. Quỹ đạo đã xác nhận nhưng tạm thiếu quan sát được giữ trong một khoảng chờ, tiếp tục dự đoán và được nối lại nếu có quan sát phù hợp. Khi vượt giới hạn giữ hoặc không còn thỏa điều kiện theo dõi, quỹ đạo bị loại bỏ \cite{sort}.
+Giữ quỹ đạo lâu hơn tạo thêm cơ hội nối qua khoảng thiếu quan sát, đồng thời kéo dài việc duy trì các dự đoán có thể đã sai. Khả năng giữ ID vì vậy phụ thuộc cả mô hình chuyển động, phép liên kết và các điều kiện xác nhận, loại bỏ. Những quy tắc cụ thể của hệ thống được trình bày tại Mục~\ref{sec:bytetrack-theory}.

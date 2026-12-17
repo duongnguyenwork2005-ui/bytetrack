@@ -1,0 +1,15 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Chất lượng theo dõi sau khi giảm mô hình YOLOv8n mixed5.}
+\label{tab:nano-prune-tracking}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cấu hình & \shortstack{HOTA BDD\\(\%)} & \shortstack{HOTA UA\\(\%)} & IDSW BDD & IDSW UA & FN BDD & FN UA\\\midrule
+Gốc & 43,96 & 66,41 & 1\,606 & 238 & 28\,036 & 19\,238\\
+Đối chứng 7 epoch & 43,71 & 65,69 & 1\,691 & 309 & 27\,764 & 18\,310\\
+Cắt kênh 7 epoch & 41,35 & 62,39 & 1\,619 & 391 & 29\,665 & 20\,146\\
+$352\times608$ & 43,36 & 66,01 & 1\,583 & 239 & 28\,598 & 19\,717\\
+$320\times576$ & 43,01 & 66,17 & 1\,582 & 244 & 28\,878 & 20\,282\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize KF trên 40 đoạn BDD100K và 40 đoạn UA-DETRAC, mỗi đoạn 150 ảnh. Nguồn: \hyperref[exp:tn23]{TN4}.\end{minipage}
+\end{minipage}\par\smallskip

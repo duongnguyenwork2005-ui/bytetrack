@@ -1,0 +1,30 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\captionof{table}{Kết quả với nhiễu quá trình theo thời gian trên sáu tập.}\label{tab:qtime-test}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+Tập & Bộ lọc & \shortstack{HOTA\\theo bước} & \shortstack{HOTA\\theo thời gian} & IDF1 & IDSW & FN & FP\\\midrule
+BDD100K & KF & 48,29 & 49,15 & 54,88 & 8\,439 & 176\,595 & 12\,469\\
+BDD100K & EKF & 48,47 & 48,17 & 53,96 & 9\,219 & 178\,480 & 12\,323\\
+BDD100K & UKF & 48,25 & 48,73 & 54,68 & 9\,090 & 177\,848 & 12\,578\\
+BDD100K & PF & 48,41 & 50,09 & 56,62 & 7\,790 & 175\,430 & 12\,817\\
+UA-DETRAC & KF & 62,11 & 61,62 & 71,29 & 2\,183 & 157\,384 & 61\,182\\
+UA-DETRAC & EKF & 62,39 & 62,11 & 72,13 & 2\,133 & 157\,337 & 61\,030\\
+UA-DETRAC & UKF & 62,43 & 62,11 & 72,14 & 2\,138 & 157\,267 & 61\,209\\
+UA-DETRAC & PF & 62,22 & 61,87 & 71,60 & 2\,210,67 & 157\,310,67 & 61\,428,33\\
+RoundaboutHD & KF & 40,31 & 44,98 & 55,71 & 951 & 35\,013 & 9\,381\\
+RoundaboutHD & EKF & 40,96 & 44,29 & 54,39 & 924 & 34\,684 & 9\,434\\
+RoundaboutHD & UKF & 41,00 & 44,49 & 54,57 & 911 & 34\,682 & 9\,791\\
+RoundaboutHD & PF & 41,08 & 44,90 & 55,38 & 855 & 34\,534,67 & 9\,886,67\\
+FastTracker & KF & 40,74 & 39,24 & 43,53 & 2\,368 & 293\,590 & 61\,626\\
+FastTracker & EKF & 41,06 & 40,06 & 44,89 & 2\,114 & 293\,089 & 62\,073\\
+FastTracker & UKF & 41,01 & 39,68 & 44,43 & 2\,094 & 292\,858 & 62\,014\\
+FastTracker & PF & 41,25 & 40,03 & 44,71 & 2\,354 & 293\,250 & 61\,970\\
+SVMOT & KF & 43,31 & 43,27 & 43,10 & 235 & 7\,845 & 60\,052\\
+SVMOT & EKF & 44,24 & 43,75 & 43,99 & 246 & 7\,895 & 60\,463\\
+SVMOT & UKF & 44,65 & 43,26 & 43,35 & 254 & 7\,880 & 60\,969\\
+SVMOT & PF & 44,37 & 43,33 & 43,23 & 233,33 & 7\,837,33 & 60\,373\\
+HELMET & KF & 35,20 & 35,44 & 42,75 & 1\,157 & 27\,767 & 21\,197\\
+HELMET & EKF & 35,55 & 35,96 & 44,04 & 1\,024 & 27\,396 & 21\,333\\
+HELMET & UKF & 35,47 & 35,69 & 43,63 & 1\,035 & 27\,469 & 21\,469\\
+HELMET & PF & 35,50 & 35,93 & 43,74 & 1\,010,67 & 27\,263,33 & 21\,521,33\\
+\bottomrule\end{tabular}\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize HOTA, IDF1 theo \%. Các dòng PF là trung bình ba lần chạy với seed khác nhau. Cùng đầu vào trên 0,10 và hai bước liên kết. Cột theo bước là cấu hình trước hiệu chỉnh thời gian; các cột còn lại dùng một cặp mật độ phổ đã khóa. RoundaboutHD dùng một phần ba nhịp gốc.\end{minipage}\end{minipage}\par\smallskip

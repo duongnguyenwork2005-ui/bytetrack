@@ -1,0 +1,25 @@
+\subsection{Bộ lọc Kalman mở rộng (EKF)}\label{sec:ekf-theory}
+EKF xử lý tính phi tuyến bằng cách tuyến tính hóa cục bộ hàm trạng thái và hàm quan sát quanh giá trị ước lượng. Với mô hình~\eqref{eq:state-general}--\eqref{eq:measurement-general}, các ma trận Jacobian được xác định bởi
+\begin{equation}
+ F_{k-1}=\left.\frac{\partial f_{k-1}}{\partial\mathbf x}\right|_{\hat{\mathbf x}_{k-1}^+},\qquad
+ H_k=\left.\frac{\partial\mathcal H_k}{\partial\mathbf x}\right|_{\hat{\mathbf x}_k^-}.
+ \label{eq:ekf-jacobians}
+\end{equation}
+Bước dự đoán dùng hàm phi tuyến cho trung bình, còn hiệp phương sai được lan truyền bằng Jacobian:
+\begin{align}
+ \hat{\mathbf x}_k^-&=f_{k-1}(\hat{\mathbf x}_{k-1}^+),\label{eq:ekf-predict-mean}\\
+ P_k^-&=F_{k-1}P_{k-1}^+F_{k-1}^{\mathsf T}+Q_{k-1}.
+ \label{eq:ekf-predict-cov}
+\end{align}
+Trong cập nhật tổng quát, innovation là $\mathbf r_k=\mathbf z_k-\mathcal H_k(\hat{\mathbf x}_k^-)$. Hiệp phương sai innovation, hệ số Kalman và hiệu chỉnh trạng thái có dạng tương ứng với~\eqref{eq:kf-innovation-cov}--\eqref{eq:kf-update-cov}, trong đó dùng Jacobian đo $H_k$. Với mô hình CTRV của đề tài, phép đo đã là tuyến tính theo~\eqref{eq:ctrv-measurement-matrix}; do đó $H_k$ là ma trận chọn cố định. Bước cập nhật khi có cùng trạng thái tiên nghiệm và cùng nhiễu đo là một phép cập nhật tuyến tính. Phần xấp xỉ phi tuyến chủ yếu nằm ở dự đoán trạng thái và hiệp phương sai.
+Xét thành phần $c_x'$ của mô hình CTRV. Khi $\omega\ne0$, hai đạo hàm theo tốc độ và hướng là
+\begin{align}
+ \frac{\partial c_x'}{\partial v}
+ &=\frac{\sin(\theta+\omega\Delta t)-\sin\theta}{\omega},\label{eq:ekf-ctrv-dv}\\
+ \frac{\partial c_x'}{\partial\theta}
+ &=\frac{v}{\omega}[\cos(\theta+\omega\Delta t)-\cos\theta].
+ \label{eq:ekf-ctrv-dtheta}
+\end{align}
+Các đạo hàm cho biết một biến thiên nhỏ của trạng thái hiện tại ảnh hưởng như thế nào đến vị trí sau dự đoán. Tại tốc độ quay gần không, cần sử dụng giới hạn tương ứng, gồm các thành phần theo~\eqref{eq:ctrv-zero-jacobian}. Tính đúng của Jacobian có vai trò trực tiếp đối với hiệp phương sai và lượng thông tin được truyền từ phép đo vị trí sang các biến chuyển động.
+
+EKF chỉ lan truyền một trung bình và một ma trận hiệp phương sai nên có chi phí tương đối nhỏ, nhưng cần tính Jacobian. Độ chính xác của xấp xỉ phụ thuộc vào vùng bất định quanh trung bình và độ phi tuyến của mô hình trong vùng đó. Khi trạng thái còn nhiều bất định hoặc có nhiều hướng chuyển động có thể xảy ra, xấp xỉ tuyến tính tại một điểm có thể chưa đủ chính xác. Ảnh hưởng lên số lần đổi ID còn phụ thuộc cơ chế liên kết, nên cần được đo trong hệ thống theo dõi.

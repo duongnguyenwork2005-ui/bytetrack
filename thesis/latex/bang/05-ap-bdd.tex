@@ -1,0 +1,26 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small
+\captionof{table}{Chất lượng phát hiện của ba mô hình trên tập test của BDD100K, UA-DETRAC và RideSafe.}
+\label{tab:ap-bdd}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Chỉ số (\%) & \shortstack{YOLOv8n\\COCO} & \shortstack{YOLOv8n\\mixed5} & \shortstack{YOLO11n\\mixed5}\\\midrule
+\multicolumn{4}{@{}l}{\textit{BDD test200 (39\,973 ảnh, năm lớp)}}\\
+AP50 car & 55,77 & 77,45 & 77,21\\
+AP50 truck & 18,31 & 39,25 & 37,62\\
+AP50 bus & 24,87 & 38,30 & 36,74\\
+AP50 motorcycle & 11,75 & 26,69 & 21,14\\
+AP50 bicycle & 11,26 & 17,72 & 16,75\\
+mAP50 & 24,39 & 39,88 & 37,89\\
+mAP50--95 & 15,71 & 25,55 & 24,74\\\midrule
+\multicolumn{4}{@{}l}{\textit{UA test40 (56\,167 ảnh có nhãn, car và bus)}}\\
+AP50 car & 85,77 & 89,92 & 90,55\\
+AP50 bus & 88,25 & 85,10 & 87,60\\
+mAP50 & 87,01 & 87,51 & 89,08\\
+mAP50--95 & 59,97 & 60,64 & 62,40\\\midrule
+\multicolumn{4}{@{}l}{\textit{Test RideSafe (600 ảnh, motorcycle)}}\\
+AP50 motorcycle & 37,42 & 37,62 & 39,76\\
+AP50--95 motorcycle & 17,75 & 17,15 & 18,65\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Mỗi tập được chấm trên các lớp có nhãn, cùng bộ chấm AP, ảnh đầu vào $640\times640$, chạy trên PC. Số hộp nhãn chuẩn: BDD test200 có 341\,436 car, 27\,343 truck, 9\,087 bus, 902 motorcycle và 4\,135 bicycle; UA test40 có 548\,555 car và 71\,785 bus; test RideSafe có 1\,388 motorcycle. Nguồn: \hyperref[exp:r53]{TN2}.\end{minipage}
+\end{minipage}\par\smallskip

@@ -1,0 +1,6 @@
+\section{Tích hợp EKF và UKF vào ByteTrack}
+EKF và UKF dùng cùng mô hình CTRV, cùng phép đo XYAH và cùng mô hình nhiễu. Hai phương pháp khác nhau ở cách lan truyền phân bố qua mô hình phi tuyến. UKF chín chiều dùng $\alpha=1$, $\beta=2$, $\kappa=0$, và triển khai kiểm tra trọng số của các điểm sigma cùng phép lấy căn bậc hai ma trận hiệp phương sai.
+Các tọa độ $c_x,c_y,a,h$ được lấy để dựng hộp với $w=ah$. Vận tốc, hướng và tốc độ quay là các biến ẩn, chỉ ảnh hưởng đến việc giữ ID thông qua vị trí dự đoán. Hộp quan sát đầu tiên chưa đủ để suy ra hướng. Hướng và tốc độ được khởi tạo từ độ dời tâm hộp giữa hai lần quan sát, chia cho số bước đã trôi qua. Khi tốc độ ước lượng nhỏ hơn $0{,}5$ pixel/bước, hệ thống giữ trạng thái chưa khởi tạo hướng và thử lại ở lần quan sát sau. Độ lệch chuẩn hướng sau khởi tạo là $0{,}30$ rad. Các hệ số nhiễu và điều kiện khởi tạo được liệt kê trong Bảng~\ref{tab:hyperparameters}.
+
+Các góc được đưa về khoảng thống nhất; UKF sử dụng trung bình vòng và sai khác góc đã chuẩn hóa. Với tốc độ quay gần không, hàm chuyển tiếp và Jacobian dùng các giới hạn tương ứng.
+Ma trận hiệp phương sai được đối xứng hóa, và các trường hợp giải hệ phương trình hoặc phân rã ma trận thất bại được xử lý riêng. Như KF, thời gian trong EKF và UKF tính theo số khung.

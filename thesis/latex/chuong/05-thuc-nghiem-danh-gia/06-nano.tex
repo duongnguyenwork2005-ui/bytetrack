@@ -1,0 +1,43 @@
+\section{Kết quả trước và sau tối ưu trên Jetson Nano}\label{sec:ket-qua-nano}
+Phép đo dùng YOLOv8n mixed5, cũng là bộ phát hiện chung của phép so bộ lọc, cùng bộ theo dõi KF trên 80 đoạn JPEG đặt sẵn trong bộ nhớ tạm. Ba nhóm kỹ thuật ở Chương~\ref{chap:nano} được thêm lần lượt, tạo thành bốn mốc cộng dồn. M0 là cấu hình chưa tối ưu: engine $640\times640$, đổi kích thước, đệm và chuẩn hóa ảnh trên CPU. M1 thêm đầu vào $384\times640$ và tiền xử lý CUDA. M2 thêm lọc sớm, NMS ma trận và giải mã gối đầu. M3 thêm hợp nhất SiLU precise. Mỗi đoạn được chạy với cả bốn mốc trong cùng một lần khởi động thiết bị, thứ tự các mốc được xoay vòng giữa các đoạn. Bảng~\ref{tab:nano-silu} trình bày tốc độ và chất lượng của từng mốc.
+\input{bang/05-nano-silu}
+FPS trung bình trên 80 đoạn tăng từ 10,81 ở M0 lên 15,98, 22,08 và 28,65 ở M1, M2 và M3. Các mốc được đo lại bằng cùng mã KF và quy tắc $R(c)$ hiện hành. Số liệu chất lượng M3 đã đối chiếu khớp với dòng KF trong Bảng~\ref{tab:nano-four-quality} trên cả 80 đoạn và 160 tệp quỹ đạo/lớp đối tượng.
+FPS theo từng tập và trên toàn bộ các đoạn đo được thể hiện trong Hình~\ref{fig:nano-fps}.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/fps-nano-silu.pdf}
+\captionof{figure}{FPS trung bình của bốn mốc tối ưu trên cùng 80 đoạn với KF.}\label{fig:nano-fps}
+\end{minipage}\par\smallskip
+FPS thay đổi theo cảnh và số đối tượng được xử lý. Các giá trị cực đại nhiệt độ trong nhật ký bao gồm cảm biến PMIC, nên không được dùng làm nhiệt độ GPU riêng.
+
+Độ chính xác phát hiện của các engine được chấm riêng trên bộ 7\,190 ảnh val nội bộ, với cách đổi kích thước, đệm ảnh và hậu xử lý khi triển khai. Engine FP16 được chạy trực tiếp trên Nano cho ba cấu hình: $640\times640$ của M0, $384\times640$ của M1 và M2, và $384\times640$ có hợp nhất SiLU của M3. Phép chấm này khác với AP chấm trực tiếp từ checkpoint trên PC ở Bảng~\ref{tab:chon-detector} và Bảng~\ref{tab:ap-bdd}, nên chỉ dùng để so các engine với nhau. AP50 theo lớp được trình bày trong Bảng~\ref{tab:ap-native}.
+\input{bang/05-ap-native}
+AP50 từng lớp của ba engine chênh nhau không quá 0,4 điểm; mAP50 nằm trong khoảng 47,86--48,01\% và mAP50--95 trong khoảng 32,42--32,49\%. Như vậy, đổi đầu vào sang $384\times640$ và hợp nhất SiLU gần như không làm thay đổi độ chính xác phát hiện trên bộ ảnh này. Xu hướng AP50 theo lớp được minh họa trong Hình~\ref{fig:ap-native}.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/ap-tensorrt-theo-lop.pdf}
+\captionof{figure}{AP50 theo lớp của ba engine YOLOv8n mixed5 qua TensorRT trên cùng bộ ảnh val nội bộ.}\label{fig:ap-native}
+\end{minipage}\par\smallskip
+Xe máy chỉ có 226 hộp và xe đạp có 407 hộp trong bộ ảnh này; với số mẫu đó, chênh lệch AP nhỏ chưa đủ chứng minh cấu hình ổn định trong mọi cảnh đông xe máy hoặc che khuất nặng.
+
+Đổi đầu vào ở M1 làm HOTA BDD tăng từ 47,73\% lên 47,77\%, trong khi UA giảm từ 67,82\% xuống 67,62\%. M2 giữ cùng HOTA và IDSW với M1. Tại M3, HOTA BDD là 47,75\% và UA là 67,69\%; IDSW tương ứng 1\,329 và 215. Các mốc đều dùng chung KF với $R(c)$, nên chênh lệch còn lại gắn với thay đổi đầu vào và thực thi mô hình trong phép đo.
+
+
+
+Để kiểm tra riêng tác động của SiLU, hai engine $384\times640$ được đo bằng \texttt{trtexec} trên cùng Nano, giữ nguyên tệp engine và plugin. Mỗi engine chạy bốn lượt theo thứ tự ABBAABBA, bỏ phần khởi động 2 giây; benchmark dùng 100 lần suy luận và tắt truyền dữ liệu CPU--GPU. Profile từng lớp được thu ở lượt riêng để tránh cộng chi phí profiler vào số benchmark. Bảng~\ref{tab:nano-gpu-profile} tổng hợp kết quả.
+\input{bang/05-nano-gpu-profile}
+GPU-time trung vị giảm từ 38,05 xuống 27,98 ms, tương ứng 26,47\%. Profile engine gốc còn 57 cặp lớp Sigmoid--nhân riêng biệt; engine sau thay bằng 57 lớp plugin. Tổng thời gian nhóm kích hoạt trong profile giảm từ 14,98 xuống 5,19 ms, phù hợp với phần giảm thời gian suy luận. Lượt đầu của engine gốc có một giá trị cực đại 366,53 ms; lượt này vẫn được giữ trong thống kê trung bình. Các số đo GPU-time chưa bao gồm đọc ảnh, truyền dữ liệu và theo dõi, nên được tách khỏi FPS toàn hệ thống.
+
+Một phép đo bổ sung xử lý tuần tự bốn đoạn ảnh, dùng hai đoạn đầu của mỗi tập trong danh sách đo, lặp hai lần cho M0 và M3. Mỗi khung được giải mã, xử lý phát hiện và cập nhật KF xong rồi mới đọc khung tiếp theo; suy luận được đồng bộ trước khi kết thúc đo. Đường tách công đoạn được kiểm với đầu ra bộ phát hiện gốc, và kết quả M3 trên cả đoạn khớp lượt KF hiện hành trên Nano. Bảng~\ref{tab:nano-serial} trình bày trung vị và p90 của từng công đoạn.
+\input{bang/05-nano-serial}
+Thời gian suy luận trung vị giảm rõ nhất, từ 62,28 ms của M0 xuống 28,15 ms của M3; thay đổi này gồm cả kích thước đầu vào và hợp nhất SiLU. Thời gian giải mã JPEG gần như giữ nguyên, khoảng 15--16 ms, còn cập nhật KF khoảng 5 ms trên bốn đoạn. Mẫu này dùng để phân tích công đoạn; không cộng các trung vị để suy FPS của pipeline chạy gối đầu trên 80 đoạn.
+
+Sau tối ưu, bốn bộ lọc được chạy trên cùng 80 đoạn ảnh với engine FP16 có hợp nhất SiLU. Mỗi đoạn gồm 150 khung; chất lượng được chấm trên cả đoạn, còn thống kê tốc độ bỏ 25 khung đầu. Thứ tự các bộ lọc được xoay vòng theo đoạn, tổng cộng 480 lượt. Mã theo dõi hiện hành đã được kiểm tra trên cùng 100 khung ở PC và Nano: kết quả MOT và lớp đối tượng trùng nhau cho cả sáu lượt KF, EKF, UKF và ba seed PF. Bảng~\ref{tab:nano-four-speed} trình bày tốc độ và thời gian cập nhật bộ theo dõi.
+\input{bang/05-nano-four-speed}
+KF và EKF có FPS trung bình gần bằng nhau, trong khi UKF và PF thấp hơn. Thời gian cập nhật trung vị của UKF và PF lần lượt là 28,80 và 38,13 ms; p90 tăng lên 59,28 và 74,31 ms, cho thấy chi phí thay đổi đáng kể giữa các khung. Ở đoạn chậm nhất, FPS trung bình của UKF và PF lần lượt là 10,21 và 8,30.
+
+Thiết bị báo chế độ nguồn MAXN. Nhật ký của 480 lượt đo bốn bộ lọc ghi nhận xung CPU trong khoảng 1,224--1,479\,GHz; 206 lượt có nhiều hơn một mức xung. Cả tám lượt GPU-time và 16 lượt phân rã công đoạn cũng ghi nhận xung CPU thay đổi. Các phép đo được thực hiện với CPU điều chỉnh xung động. Đầu vào là ảnh JPEG đặt sẵn trong bộ nhớ tạm, tắt hiển thị, nên số đo chưa bao gồm thu nhận từ camera và truyền dữ liệu. Tiền xử lý CUDA nằm trong đường thực thi suy luận; các công đoạn chạy gối đầu nên không cộng thời gian trung vị từng công đoạn để suy ra FPS.
+
+Bảng~\ref{tab:nano-four-quality} đối chiếu chất lượng theo dõi trên đúng các đoạn vừa đo.
+\input{bang/05-nano-four-quality}
+Trên các đoạn BDD, PF có HOTA cao nhất và ít đổi ID nhất, nhưng FN cao hơn KF. Trên các đoạn UA, EKF có HOTA cao nhất, còn UKF ít đổi ID nhất. Trong từng tập đoạn, HOTA của bốn cấu hình chênh nhau dưới 0,3 điểm phần trăm.
+
+Phép so bốn bộ lọc và phép đo M0--M3 dùng chung mã theo dõi hiện hành và $R(c)$, với điểm đầu vào trên $0{,}25$. M3 và dòng KF của phép so bốn bộ lọc khớp hoàn toàn đầu ra trên 80 đoạn. Đây là các phép đo Nano riêng; kết quả trên sáu tập đầy đủ dùng ngưỡng $0{,}10$ để thực hiện hai bước liên kết.

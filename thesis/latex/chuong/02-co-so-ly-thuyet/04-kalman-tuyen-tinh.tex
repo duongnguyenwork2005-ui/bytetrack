@@ -1,0 +1,45 @@
+\section{Bộ lọc Kalman tuyến tính (KF)}\label{sec:kf-baseline}
+\subsection{Giả thiết và bước dự đoán}
+Bộ lọc Kalman là phương pháp ước lượng đệ quy cho mô hình trạng thái tuyến tính \cite{kalman}. Xét hệ
+\begin{equation}
+ \mathbf x_k=F_{k-1}\mathbf x_{k-1}+\mathbf w_{k-1},\qquad
+ \mathbf z_k=H_k\mathbf x_k+\boldsymbol\nu_k.
+ \label{eq:kf-model}
+\end{equation}
+Khi trạng thái đầu có phân bố Gaussian, các nhiễu có phân bố Gaussian với trung bình bằng không, độc lập theo thời gian, độc lập với nhau và với trạng thái ban đầu, phân bố lọc tiếp tục là Gaussian. Do đó, trung bình và hiệp phương sai đủ để biểu diễn phân bố trạng thái. Trong theo dõi hộp bao, đây là một mô hình xấp xỉ; sai số phát hiện thực tế có thể gồm ngoại lai và bỏ sót, không nhất thiết tuân theo đầy đủ giả thiết Gaussian.
+Bước dự đoán dùng trạng thái đã hiệu chỉnh ở bước trước:
+\begin{align}
+ \hat{\mathbf x}_k^-&=F_{k-1}\hat{\mathbf x}_{k-1}^+,\label{eq:kf-predict-mean}\\
+ P_k^-&=F_{k-1}P_{k-1}^+F_{k-1}^{\mathsf T}+Q_{k-1}.
+ \label{eq:kf-predict-cov}
+\end{align}
+Ma trận $F_{k-1}$ lan truyền trạng thái và tương quan giữa các thành phần, còn $Q_{k-1}$ bổ sung độ bất định do sai lệch mô hình trong bước mới. Với mô hình CV, dùng $F_{\mathrm{CV}}$ trong~\eqref{eq:cv-matrices}. Khi không có phép đo, bộ lọc chỉ thực hiện bước dự đoán.
+
+\subsection{Bước cập nhật}
+Sau khi bộ theo dõi chấp nhận liên kết một phát hiện với quỹ đạo, độ lệch giữa phép đo và quan sát dự đoán được gọi là innovation:
+\begin{align}
+ \mathbf r_k&=\mathbf z_k-H_k\hat{\mathbf x}_k^-,\label{eq:kf-innovation}\\
+ S_k&=H_kP_k^-H_k^{\mathsf T}+R_k.\label{eq:kf-innovation-cov}
+\end{align}
+Trong đó, $S_k$ là hiệp phương sai của innovation. Hệ số khuếch đại Kalman được xác định bởi
+\begin{equation}
+ K_k=P_k^-H_k^{\mathsf T}S_k^{-1}.
+ \label{eq:kf-gain}
+\end{equation}
+Trạng thái và hiệp phương sai sau cập nhật là
+\begin{align}
+ \hat{\mathbf x}_k^+&=\hat{\mathbf x}_k^-+K_k\mathbf r_k,\label{eq:kf-update-mean}\\
+ P_k^+&=P_k^--K_kS_kK_k^{\mathsf T}.\label{eq:kf-update-cov}
+\end{align}
+Các thành phần vận tốc có thể được hiệu chỉnh dù phép đo chỉ chứa vị trí và kích thước. Thông tin được truyền qua tương quan trong $P_k^-$. Nhờ đó, KF có thể ước lượng vận tốc từ chuỗi hộp quan sát mà không cần bộ phát hiện cung cấp trực tiếp vận tốc.
+Trong tính toán số, biểu thức $S_k^{-1}$ thường được thực hiện bằng cách giải hệ phương trình tuyến tính. Một dạng tương đương của hiệp phương sai cập nhật, thường được gọi là dạng Joseph, là
+\begin{equation}
+ P_k^+=(I-K_kH_k)P_k^-(I-K_kH_k)^{\mathsf T}+K_kR_kK_k^{\mathsf T}.
+ \label{eq:joseph-form}
+\end{equation}
+Với hệ số Kalman phù hợp, hai dạng cho cùng kết quả trong số học chính xác. Khi tính trên máy tính với độ chính xác hữu hạn, chúng có thể khác nhau về độ ổn định. Việc sử dụng dạng Joseph được xác định riêng theo cách triển khai của từng biến thể.
+
+\subsection{Ưu điểm và hạn chế}
+Ưu điểm của KF với mô hình CV là số chiều trạng thái nhỏ, các phép lan truyền tuyến tính và không cần tập mẫu để biểu diễn phân bố. Cấu hình này phù hợp làm mốc đối chiếu về chất lượng lẫn chi phí. Khi khoảng dự đoán ngắn, chuyển động cong có thể được xấp xỉ cục bộ bằng tiếp tuyến, sau đó các phép đo mới tiếp tục hiệu chỉnh vận tốc. Vì vậy, KF vẫn có thể giữ ID tốt trong nhiều đoạn xe đổi hướng.
+
+Giới hạn của cấu hình xuất hiện khi giả thiết CV tạo sai lệch đáng kể trong khoảng thiếu quan sát hoặc khi sai số dự đoán làm hộp không còn đủ tương đồng để được ghép. Tăng nhiễu quá trình chỉ làm bộ lọc tin vào mô hình ít hơn; muốn mô tả chuyển động quay cần thêm trạng thái tốc độ quay. Mặt khác, đưa tốc độ quay vào mô hình làm tăng số đại lượng phải ước lượng. Cấu hình phi tuyến chỉ có lợi khi thông tin quan sát, mô hình nhiễu và cơ chế liên kết đủ để khai thác các đại lượng bổ sung đó.

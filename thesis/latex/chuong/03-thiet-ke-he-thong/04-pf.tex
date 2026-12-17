@@ -1,0 +1,17 @@
+\section{Tích hợp PF vào ByteTrack}\label{sec:pf-design}
+PF dùng trong khóa luận là PF Cartesian 100 hạt. Cấu hình sử dụng cấu trúc Rao--Blackwell hóa: tốc độ quay được lấy mẫu bằng các hạt, còn vị trí và vận tốc được ước lượng bằng Gaussian có điều kiện tại mỗi hạt \cite{doucet_rbpf}. Khóa luận tiếp tục ký hiệu cấu hình này là PF trong các bảng so sánh. Trọng số hạt được cập nhật từ mật độ Gaussian của sai số dự đoán tâm hộp, với hiệp phương sai bằng tổng hiệp phương sai vị trí dự đoán của hạt và nhiễu đo. Phần kích thước hộp được cập nhật bằng các Gaussian dùng chung. Trọng số được chuẩn hóa trong miền logarit, và tập hạt được tái lấy mẫu hệ thống khi số hạt hiệu dụng (ESS) xuống thấp. Cấu hình được phát triển trên 12 video UA-DETRAC, có đối chiếu HOTA, IDSW và FN; ngân sách phát triển ban đầu khác nhau giữa các bộ lọc. Phạm vi kiểm kê các nhánh đã đánh giá được trình bày trong Bảng~\ref{tab:historical-candidates}; đối chứng bốn ứng viên mỗi bộ lọc nằm ở Bảng~\ref{tab:calibration-dev}. Trong phép đánh giá hiện tại, số hạt, mô hình, cách khởi tạo và quy tắc cập nhật được giữ nguyên khi chuyển tập dữ liệu. Với mỗi seed, kết quả được gộp trên toàn bộ video của tập đang xét. Điểm PF báo cáo là trung bình các kết quả đó.
+
+Phần kiểm tra triển khai có tham khảo thư viện công khai \texttt{pfilter} \cite{pfilter}.
+PF Cartesian lấy mẫu $\omega_i$ và giữ Gaussian bốn chiều $[c_x,c_y,v_x,v_y]^{\mathsf T}$ ở mỗi hạt. Đặt $\phi_i=\omega_i\Delta t$, $s_i=\sin\phi_i/\omega_i$, $b_i=(1-\cos\phi_i)/\omega_i$. Với $\omega_i$ đã cho, ma trận chuyển tiếp là
+\begin{equation}
+F_i=\begin{bmatrix}
+1&0&s_i&-b_i\\0&1&b_i&s_i\\
+0&0&\cos\phi_i&-\sin\phi_i\\0&0&\sin\phi_i&\cos\phi_i
+\end{bmatrix}.
+\label{eq:cartesian-transition}
+\end{equation}
+Khi $\omega_i\to0$, $s_i\to\Delta t$ và $b_i\to0$; triển khai dùng dạng sinc để tính ổn định. Kích thước hộp được giữ bằng hai Gaussian hai chiều cho $(a,\dot a)$ và $(h,\dot h)$ dùng chung cho mọi hạt.
+Trạng thái đại diện được tính bằng trung bình có trọng số, với thành phần góc dùng trung bình vòng. Hiệp phương sai tổng hợp tính cả độ phân tán giữa các hạt lẫn độ bất định của phân bố Gaussian trong mỗi hạt. Sau đó, kết quả được đổi về dạng tốc độ và hướng để phù hợp với giao diện của bộ theo dõi. Phép đổi này dùng xấp xỉ và kém chính xác khi vận tốc nhỏ. So với EKF, PF khác cả cách tham số hóa trạng thái, cấu trúc nhiễu và cách suy luận, nên chênh lệch kết quả giữa hai bộ lọc không quy được cho riêng một yếu tố.
+
+Để chạy nhanh hơn, một phần phép toán Gaussian của PF được viết bằng C với số thực 64 bit.
+Trong các phép so sánh, cả KF, EKF, UKF và PF đều nhận điểm tin cậy hiện tại theo công thức~\eqref{eq:confidence-r}. Giá trị nhiễu cụ thể vẫn có thể khác vì mỗi bộ lọc tạo chiều cao dự đoán khác nhau.

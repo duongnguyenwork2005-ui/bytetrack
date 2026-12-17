@@ -1,0 +1,16 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\captionof{table}{Kết quả test sau khi khóa lựa chọn trên tập phát triển.}\label{tab:calibration-test}
+\begin{tabular}{@{}lllrrrrr@{}}\toprule
+Tập & Bộ lọc & Hệ số & HOTA (\%) & IDF1 (\%) & IDSW & FN & FP\\\midrule
+BDD100K & KF & 0,5 & 47,39 & 55,64 & 11\,142 & 181\,159 & 14\,059\\
+BDD100K & EKF & 1,0 & 48,20 & 57,13 & 8\,392 & 182\,230 & 13\,823\\
+BDD100K & UKF & 1,0 & 48,00 & 56,82 & 8\,672 & 182\,152 & 13\,867\\
+BDD100K & PF & 1,0 & 48,19 & 57,09 & 8\,145,67 & 182\,344,00 & 13\,927,67\\
+\midrule
+UA-DETRAC & KF & 0,5 & 62,45 & 74,18 & 2\,362 & 167\,422 & 50\,456\\
+UA-DETRAC & EKF & 1,0 & 62,71 & 74,72 & 2\,364 & 167\,690 & 50\,144\\
+UA-DETRAC & UKF & 1,0 & 62,64 & 74,51 & 2\,378 & 167\,635 & 50\,206\\
+UA-DETRAC & PF & 1,0 & 62,68 & 74,67 & 2\,368,67 & 167\,578,33 & 50\,306,67\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Đối chứng này dùng ngưỡng vào 0,25 như lần chạy ban đầu; bảng chính dùng 0,10. PF: trung bình ba seed. Cùng BDD test200, UA test40 và cache phát hiện; tiền lọc 0,25 của đối chứng được giữ nguyên. Lựa chọn được lưu trước lượt test đầu tiên; không dùng điểm test chọn hệ số. Nguồn: \hyperref[exp:calibration]{TN12}.\end{minipage}\end{minipage}\par\smallskip

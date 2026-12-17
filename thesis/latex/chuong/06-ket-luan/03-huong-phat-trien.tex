@@ -1,0 +1,10 @@
+\section{Hướng phát triển}
+Hướng đầu tiên là cải thiện chất lượng quan sát và đo độ bất định phù hợp. Cần bổ sung dữ liệu xe máy nhỏ, xe đi sát nhau và che bởi xe lớn, đồng thời đánh giá theo lớp và tỷ lệ phần đối tượng còn nhìn thấy. Có thể khảo sát hiệu chuẩn điểm tin cậy hoặc học mô hình nhiễu định vị trên tập phát triển riêng, sau đó cố định mô hình trước khi đánh giá chuyển miền.
+
+Hướng thứ hai là thiết kế tập sự kiện độc lập cho hai kịch bản. Các video cần có nhãn ID liên tục, mốc trước--trong--sau che, thông tin nhịp ảnh và đủ sự kiện rẽ của cả ô tô lẫn xe máy. Dữ liệu camera cố định/gắn xe mới cần được kiểm tra nhãn và quyền truy cập trước khi đánh giá. Tiêu chí lựa chọn dữ liệu cần được chốt trước khi so sánh kết quả của các bộ lọc. Với camera chuyển động, nên tách ảnh hưởng ego-motion hoặc chuyển về hệ tọa độ có hiệu chuẩn khi điều kiện cho phép.
+
+Hướng thứ ba là khảo sát PF bằng các thí nghiệm chỉ thay từng thành phần và giữ nguyên các thành phần còn lại (ablation). Những thành phần cần xét gồm biểu diễn trạng thái, hiệp phương sai có điều kiện, phân bố đề xuất, cách tổng hợp hộp và mô hình nhiễu. Các bộ lọc đối chứng Gaussian cần dùng cùng quy tắc điểm tin cậy và được lựa chọn cấu hình với mức độ kỹ lưỡng tương đương. Thí nghiệm cần chạy nhiều seed. Chỉ tăng số hạt khi có bằng chứng tập hạt chưa bao phủ đủ vùng trạng thái cần xét và thời gian xử lý cho phép.
+Cần đánh giá độc lập phương án tăng tốc với camera hoặc giải mã video thực, hàng đợi, hiển thị nếu có, độ trễ và chất lượng theo dõi trên cùng đầu vào. Pruning hoặc distillation còn cần huấn luyện phục hồi đầy đủ và đối chứng cùng ngân sách.
+
+
+Có thể mở rộng kiểm tra nhiễu theo thời gian trên nguồn camera độc lập và đánh giá các phương pháp rời rạc hóa bậc cao hơn. Khảo sát hệ số sàn $R(c)$ tại 0,05; 0,10 và 0,20 sẽ giúp đánh giá độ nhạy của nhiễu đo.

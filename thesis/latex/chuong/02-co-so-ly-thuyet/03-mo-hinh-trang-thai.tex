@@ -1,0 +1,143 @@
+\section{Ước lượng trạng thái chuyển động}\label{sec:state-model}
+\subsection{Mô hình không gian trạng thái và lọc Bayes}
+Ước lượng trạng thái sử dụng mô hình động học cùng chuỗi quan sát có nhiễu để suy ra trạng thái không được quan sát đầy đủ. Với một quỹ đạo đã được gán các phép đo, mô hình rời rạc có dạng
+\begin{align}
+ \mathbf x_k&=f_{k-1}(\mathbf x_{k-1})+\mathbf w_{k-1},\label{eq:state-general}\\
+ \mathbf z_k&=\mathcal H_k(\mathbf x_k)+\boldsymbol\nu_k,\label{eq:measurement-general}
+\end{align}
+trong đó $\mathbf w_{k-1}$ là nhiễu quá trình, $\boldsymbol\nu_k$ là nhiễu đo; các hiệp phương sai tương ứng là $Q_{k-1}$ và $R_k$. Nhiễu quá trình biểu diễn phần biến thiên chưa được mô hình chuyển động giải thích, còn nhiễu đo biểu diễn độ không chắc chắn của quan sát.
+
+Trong lọc Bayes, bước dự đoán dùng mô hình chuyển động để tính phân bố trạng thái ở thời điểm kế tiếp. Bước cập nhật kết hợp phân bố này với hàm hợp lý (likelihood), tức hàm biểu thị mức phù hợp của phép đo hiện tại với từng trạng thái giả định \cite{sarkka2013}. Đặt $\mathbf z_{1:k}$ là chuỗi phép đo đến thời điểm $k$, ta có
+\begin{align}
+ p(\mathbf x_k\mid\mathbf z_{1:k-1})
+ &=\int p(\mathbf x_k\mid\mathbf x_{k-1})
+ p(\mathbf x_{k-1}\mid\mathbf z_{1:k-1})\,d\mathbf x_{k-1},\label{eq:bayes-predict}\\
+ p(\mathbf x_k\mid\mathbf z_{1:k})
+ &\propto p(\mathbf z_k\mid\mathbf x_k)
+ p(\mathbf x_k\mid\mathbf z_{1:k-1}).\label{eq:bayes-update}
+\end{align}
+Các phương pháp KF, EKF, UKF và PF khác nhau ở điều kiện mô hình và cách biểu diễn hoặc xấp xỉ phân bố trong hai bước này. Trong các công thức sau, ký hiệu $\hat{\mathbf x}_k^-,P_k^-$ tương ứng là trung bình và hiệp phương sai trước cập nhật; $\hat{\mathbf x}_k^+,P_k^+$ là các đại lượng sau cập nhật.
+
+\subsection{Mô hình vận tốc không đổi (CV)}
+Với hộp biểu diễn bằng tâm, tỷ lệ và chiều cao, mô hình CV có thể sử dụng vector trạng thái tám chiều
+\begin{equation}
+ \mathbf x_k^{\mathrm{CV}}=
+ [c_x,c_y,a,h,\dot c_x,\dot c_y,\dot a,\dot h]^{\mathsf T}.
+ \label{eq:state-cv}
+\end{equation}
+Đặt $\mathbf u=[c_x,c_y,a,h]^{\mathsf T}$. Giả thiết vận tốc không đổi trong bước $\Delta t$ cho quan hệ $\mathbf u'=\mathbf u+\dot{\mathbf u}\Delta t$ và $\dot{\mathbf u}'=\dot{\mathbf u}$. Vì vậy, ma trận chuyển tiếp và ma trận đo là
+\begin{equation}
+ F_{\mathrm{CV}}=
+ \begin{bmatrix}I_4&\Delta t I_4\\0&I_4\end{bmatrix},\qquad
+ H_{\mathrm{CV}}=\begin{bmatrix}I_4&0\end{bmatrix}.
+ \label{eq:cv-matrices}
+\end{equation}
+Trong đó, $I_4$ là ma trận đơn vị cấp bốn. Quan hệ chuyển tiếp là tuyến tính theo trạng thái. Giả thiết CV chỉ áp dụng cho khoảng dự đoán; các vận tốc ước lượng vẫn thay đổi qua những lần cập nhật bằng phép đo. Vì vậy, KF với mô hình CV có thể bám một số quỹ đạo cong nếu các phép đo đến đủ thường xuyên và sai lệch dự đoán vẫn nằm trong khả năng liên kết.
+
+\subsection{Mô hình CTRV trên mặt phẳng ảnh}
+Để biểu diễn thay đổi hướng của hộp trên mặt phẳng ảnh, có thể sử dụng vector chín chiều
+\begin{equation}
+ \mathbf x_k^{\mathrm{CTRV}}=
+ [c_x,c_y,v,\theta,\omega,a,h,\dot a,\dot h]^{\mathsf T}.
+ \label{eq:state-ctrv}
+\end{equation}
+Trong đó, $v$ và $\theta$ tham số hóa vector vận tốc tâm hộp thành $(v\cos\theta,v\sin\theta)$, $\omega$ là tốc độ biến thiên của góc $\theta$, còn $a,h,\dot a,\dot h$ mô tả kích thước hộp. Với quy ước $v\geq0$, $\theta$ là hướng chuyển động của tâm hộp trên ảnh; nó không nhất thiết trùng với hướng thân xe trong không gian thực. Nếu cho phép $v$ mang dấu, hai cặp $(v,\theta)$ và $(-v,\theta+\pi)$ có thể biểu diễn cùng vector vận tốc, nên quy tắc xử lý tham số cần nhất quán. Trong một bước, CTRV giả thiết $v$ và $\omega$ không đổi, từ đó
+\begin{equation}
+ \dot c_x(t)=v\cos(\theta+\omega t),\qquad
+ \dot c_y(t)=v\sin(\theta+\omega t).
+ \label{eq:ctrv-velocity}
+\end{equation}
+Lấy tích phân~\eqref{eq:ctrv-velocity} từ $0$ đến $\Delta t$, với $\omega\ne0$, thu được
+\begin{align}
+ c_x'&=c_x+\frac{v}{\omega}
+   [\sin(\theta+\omega\Delta t)-\sin\theta],\label{eq:ctrv-x}\\
+ c_y'&=c_y+\frac{v}{\omega}
+   [\cos\theta-\cos(\theta+\omega\Delta t)],\label{eq:ctrv-y}\\
+ v'&=v,\qquad\theta'=\theta+\omega\Delta t,\qquad\omega'=\omega.
+ \label{eq:ctrv-motion}
+\end{align}
+Khối kích thước vẫn dùng quan hệ tuyến tính
+\begin{equation}
+ a'=a+\dot a\Delta t,\quad h'=h+\dot h\Delta t,\quad
+ \dot a'=\dot a,\quad\dot h'=\dot h.
+ \label{eq:ctrv-size}
+\end{equation}
+Tính phi tuyến của hàm chuyển tiếp nằm ở phần dự đoán tâm hộp. Hình~\ref{fig:cv-ctrv} minh họa sự khác nhau giữa giả thiết tiếp tục theo vận tốc hiện tại và giả thiết duy trì tốc độ quay.
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.05,>=Latex,font=\small]
+ \draw[gray,dotted] (-1.8,0)--(0,0);
+ \fill (-1.4,0) circle(1.6pt);
+ \fill (-.7,0) circle(1.6pt);
+ \fill (0,0) circle(2.3pt);
+ \draw[thick,dashed,->] (0,0)--(4.5,0);
+ \draw[thick,->] (0,0) arc[start angle=-90,end angle=-28,radius=4];
+ \node[anchor=north,align=center] at (-.6,-.25) {Các tâm hộp\\đã quan sát};
+ \node[anchor=north,align=center] at (3.7,-.25) {Dự đoán CV\\theo hướng hiện tại};
+ \node[anchor=west,align=left] at (3.7,1.8) {Dự đoán CTRV\\với $\omega\ne0$};
+ \node[anchor=south] at (0,.15) {Thời điểm $k-1$};
+\end{tikzpicture}
+\captionof{figure}{Minh họa hai giả thiết chuyển động với cùng hướng ban đầu.}
+\label{fig:cv-ctrv}
+\end{minipage}\par\smallskip
+Hai đường dự đoán xuất phát từ cùng một hướng: CV tiếp tục theo đường thẳng, còn CTRV tạo đường cong khi giữ tốc độ quay khác không.
+Khi $\omega$ tiến về không, giới hạn của hai công thức vị trí là
+\begin{equation}
+ c_x'=c_x+v\cos\theta\Delta t,\qquad
+ c_y'=c_y+v\sin\theta\Delta t.
+ \label{eq:ctrv-zero-turn}
+\end{equation}
+Triển khai cần dùng dạng giới hạn khi tốc độ quay quá nhỏ để tránh chia cho giá trị gần không. Đối với EKF, giới hạn của đạo hàm theo $\omega$ cũng cần được xét. Chẳng hạn, từ khai triển Taylor của~\eqref{eq:ctrv-x}--\eqref{eq:ctrv-y}, ta có
+\begin{equation}
+ \left.\frac{\partial c_x'}{\partial\omega}\right|_{\omega=0}
+ =-\frac{v\Delta t^2}{2}\sin\theta,\qquad
+ \left.\frac{\partial c_y'}{\partial\omega}\right|_{\omega=0}
+ =\frac{v\Delta t^2}{2}\cos\theta.
+ \label{eq:ctrv-zero-jacobian}
+\end{equation}
+Hai đạo hàm này nhìn chung khác không. Chúng thể hiện ảnh hưởng của một biến thiên nhỏ về tốc độ quay lên vị trí kế tiếp, ngay cả khi trạng thái trung bình hiện tại đang có $\omega=0$.
+Mô hình đo của trạng thái CTRV vẫn lấy bốn tọa độ quan sát $[c_x,c_y,a,h]^{\mathsf T}$, nên có dạng tuyến tính $\mathbf z_k=H_{\mathrm{CTRV}}\mathbf x_k+\boldsymbol\nu_k$, với
+\begin{equation}
+ H_{\mathrm{CTRV}}=
+ \begin{bmatrix}
+ 1&0&0&0&0&0&0&0&0\\
+ 0&1&0&0&0&0&0&0&0\\
+ 0&0&0&0&0&1&0&0&0\\
+ 0&0&0&0&0&0&1&0&0
+ \end{bmatrix}.
+ \label{eq:ctrv-measurement-matrix}
+\end{equation}
+Giữ cùng không gian đo giúp các mô hình đưa ra cùng loại hộp để bộ theo dõi liên kết. Tuy nhiên, khi đối chiếu KF dùng mô hình CV với các cấu hình CTRV, cả mô hình chuyển động và phương pháp ước lượng đều thay đổi. Kết luận phải gắn với cấu hình kết hợp này.
+
+\subsection{Khoảng thời gian dự đoán và nhiễu}
+Bước thời gian phải thống nhất với đơn vị vận tốc và tốc độ quay. Khi các quan sát cách nhau lâu hơn, bước dự đoán cần phản ánh khoảng thời gian đã trôi qua. Đơn vị của nhiễu quá trình và nhiễu đo cũng phải phù hợp với biểu diễn trạng thái; thay đổi đơn vị thời gian đòi hỏi xem xét lại các đại lượng này.
+Ma trận $Q$ và $R$ quyết định mức bất định được gán cho mô hình và phép đo. Tăng $Q$ thường làm trạng thái dự đoán kém chắc chắn hơn; tăng $R$ làm phép đo có ảnh hưởng nhỏ hơn trong cập nhật Gaussian. Tuy nhiên, tác động lên IDSW còn phụ thuộc liên kết dữ liệu và các tham số khác. Nếu nhiễu đã được đặt cho từng bước, thay đổi nhịp ảnh cần xem xét lại mô hình nhiễu; chỉ đổi đơn vị thời gian là chưa đủ.
+
+Gọi $H$ là khoảng thời gian bộ lọc phải dự đoán mà chưa có phép đo mới. Khi mọi khung đều có phát hiện được ghép, $H=\Delta t$. Khi xe bị bỏ sót hoặc bị che trong $n$ khung liên tiếp, bước dự đoán được lặp lại nên $H=(n+1)\Delta t$. Khai triển~\eqref{eq:ctrv-x}--\eqref{eq:ctrv-y} theo $\omega H$ đến bậc hai cho
+\begin{equation}
+ \begin{bmatrix}c_x'\\c_y'\end{bmatrix}\approx
+ \begin{bmatrix}c_x\\c_y\end{bmatrix}
+ +vH\begin{bmatrix}\cos\theta\\\sin\theta\end{bmatrix}
+ +\frac{v\omega H^2}{2}\begin{bmatrix}-\sin\theta\\\cos\theta\end{bmatrix}.
+ \label{eq:cv-ctrv-gap}
+\end{equation}
+Hai số hạng đầu là dự đoán CV với cùng vận tốc~\eqref{eq:ctrv-zero-turn}. Số hạng cuối vuông góc với hướng chuyển động và có độ lớn
+\begin{equation}
+ d=\tfrac12\,|v\,\omega|\,H^2 .
+ \label{eq:cv-ctrv-d}
+\end{equation}
+Nếu xe đang rẽ với tốc độ quay $\omega$ và vận tốc được ước lượng đúng, $d$ là phần sai số mà mô hình CV bỏ qua. Ngược lại, nếu xe đi thẳng nhưng ước lượng tốc độ quay lệch một lượng $\delta\omega$, mô hình CTRV tự tạo ra sai số cùng dạng $\tfrac12|v\,\delta\omega|H^2$, phù hợp với đạo hàm~\eqref{eq:ctrv-zero-jacobian}. Cả hai sai số tăng theo bình phương khoảng dự đoán. Ví dụ, với $v=100$ px/s và $\omega=0{,}5$ rad/s (khoảng $29^\circ$/s), $d$ xấp xỉ 0,11 px ở 15 FPS, 2,8 px ở 3 FPS và 16 px nếu xe bị che 0,8 s. Ảnh hưởng của $d$ lên phép ghép còn phụ thuộc kích thước hộp: cùng một độ lệch tính bằng pixel làm giảm IoU nhiều hơn với hộp nhỏ. Vì vậy, khi $H$ ngắn, hai mô hình cho dự đoán gần như trùng nhau; độ lệch chỉ lớn khi $H$ dài và xe đổi hướng.
+
+Các đại lượng góc có tính tuần hoàn. Hiệu giữa hai góc được đưa về khoảng $[-\pi,\pi)$ bằng
+\begin{equation}
+ \operatorname{wrap}(\varphi)=((\varphi+\pi)\bmod 2\pi)-\pi.
+ \label{eq:angle-wrap}
+\end{equation}
+Khi tổng hợp nhiều giả thuyết góc, trung bình vòng là
+\begin{equation}
+ \bar\theta=\operatorname{atan2}
+ \left(\sum_i w_i\sin\theta_i,\sum_i w_i\cos\theta_i\right),
+ \label{eq:circular-mean}
+\end{equation}
+nếu vector tổng hợp khác không. Cách tính này tránh kết quả trung bình sai khi các góc nằm ở hai phía của biên $\pm\pi$. Nếu tổng các vector hướng có độ lớn rất nhỏ, hướng trung bình không được xác định rõ và cần có cách xử lý trong triển khai. Tương tự, một hộp đầu tiên chưa đủ xác định hướng chuyển động; điều kiện khởi tạo vận tốc và hướng cần dựa trên lượng quan sát sẵn có.

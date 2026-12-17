@@ -1,0 +1,154 @@
+{
+ "datasets": {
+  "bdd": {
+   "scores": {
+    "kf": {
+     "HOTA": 0.4829191749487388,
+     "DetA": 0.42906026747576725,
+     "AssA": 0.5573212672752744,
+     "IDF1": 0.5702190767304096,
+     "MOTA": 0.46756750404149355,
+     "IDSW": 9021.0,
+     "FP": 17954.0,
+     "FN": 176895.0
+    },
+    "ekf": {
+     "HOTA": 0.4847288617234914,
+     "DetA": 0.42811570005079874,
+     "AssA": 0.5624875842114127,
+     "IDF1": 0.5738467099193427,
+     "MOTA": 0.4686330480565574,
+     "IDSW": 8491.0,
+     "FP": 17531.0,
+     "FN": 177440.0
+    },
+    "ukf": {
+     "HOTA": 0.4825306777176901,
+     "DetA": 0.4281020191785167,
+     "AssA": 0.5575823016232417,
+     "IDF1": 0.570778772804843,
+     "MOTA": 0.46801670396941264,
+     "IDSW": 8684.0,
+     "FP": 17555.0,
+     "FN": 177459.0
+    },
+    "pf": {
+     "HOTA": 0.48408572137855815,
+     "DetA": 0.4276765451985107,
+     "AssA": 0.5616806928178274,
+     "IDF1": 0.5730594181424108,
+     "MOTA": 0.4685956147292308,
+     "IDSW": 8214.666666666666,
+     "FP": 17605.666666666668,
+     "FN": 177656.0
+    },
+    "sort": {
+     "HOTA": 0.41757479179130946,
+     "DetA": 0.38111984718367886,
+     "AssA": 0.46993205908382574,
+     "IDF1": 0.4988639888807821,
+     "MOTA": 0.43278062590264377,
+     "IDSW": 7579.0,
+     "FP": 10412.0,
+     "FN": 199199.0
+    },
+    "kf_r0": {
+     "HOTA": 0.4467206116750448,
+     "DetA": 0.39585724574440123,
+     "AssA": 0.5244836590710215,
+     "IDF1": 0.5398908091267909,
+     "MOTA": 0.4385601575333701,
+     "IDSW": 11030.0,
+     "FP": 17905.0,
+     "FN": 186042.0
+    }
+   },
+   "videos": 200,
+   "frames": 39973
+  },
+  "ua": {
+   "scores": {
+    "kf": {
+     "HOTA": 0.6210695637128543,
+     "DetA": 0.5951257269545929,
+     "AssA": 0.654286759510425,
+     "IDF1": 0.7330106707863049,
+     "MOTA": 0.6681375726204323,
+     "IDSW": 1989.0,
+     "FP": 63574.0,
+     "FN": 158701.0
+    },
+    "ekf": {
+     "HOTA": 0.623932905973949,
+     "DetA": 0.5954592401312921,
+     "AssA": 0.6597935282849852,
+     "IDF1": 0.7382296622146142,
+     "MOTA": 0.6685874271576,
+     "IDSW": 1977.0,
+     "FP": 63205.0,
+     "FN": 158778.0
+    },
+    "ukf": {
+     "HOTA": 0.6243395708470526,
+     "DetA": 0.5955529482330031,
+     "AssA": 0.6605257677704113,
+     "IDF1": 0.7392003158805609,
+     "MOTA": 0.6686259015588052,
+     "IDSW": 1985.0,
+     "FP": 63286.0,
+     "FN": 158663.0
+    },
+    "pf": {
+     "HOTA": 0.6222318365809693,
+     "DetA": 0.5950085801869229,
+     "AssA": 0.6567745678532814,
+     "IDF1": 0.7368972880800437,
+     "MOTA": 0.6680315213863413,
+     "IDSW": 2011.6666666666667,
+     "FP": 63743.333333333336,
+     "FN": 158580.66666666666
+    },
+    "sort": {
+     "HOTA": 0.5943585493594863,
+     "DetA": 0.5974892290543661,
+     "AssA": 0.5973807641700332,
+     "IDF1": 0.678647766392479,
+     "MOTA": 0.6802525696460651,
+     "IDSW": 3424.0,
+     "FP": 36646.0,
+     "FN": 176007.0
+    },
+    "kf_r0": {
+     "HOTA": 0.6131088694209017,
+     "DetA": 0.5839995999410756,
+     "AssA": 0.6496930399693419,
+     "IDF1": 0.7347893182385533,
+     "MOTA": 0.6601615332936751,
+     "IDSW": 2472.0,
+     "FP": 54719.0,
+     "FN": 172463.0
+    }
+   },
+   "videos": 40,
+   "frames": 56340
+  }
+ },
+ "sort_config": {
+  "tracker_type": "sort_orig",
+  "det_thresh": 0.25,
+  "sort_iou_threshold": 0.3,
+  "sort_max_age": 1,
+  "sort_min_hits": 3,
+  "track_buffer": 1
+ },
+ "scope": "Exactly current BDD test200 and UA test40, same cached boxes, one class-agnostic tracker as current primary. SORT own lifecycle/gating.",
+ "interpretation": "Algorithm control; common detections and scoring, SORT retains its own KF/gating/lifecycle; filter comparison is within ByteTrack.",
+ "source_sha256": {
+  "results\\detector_chung_20261209\\sort_current_20261213\\summary.json": "5246a44d6ea2191ab8d598479d8e8d54285005e7b3543433c69ad0e6091ea61b",
+  "results\\detector_chung_20261209\\sort_current_20261213\\audit.json": "04fa5789f9c624d3cb924908056119baa860ab8ca27738a02fbf6ed1fffbb5c1",
+  "results\\detector_chung_20261209\\sort_current_20261213\\inputs.json": "a4f23128164bfb0642470b1e911f089e8d1015da57f31b327d081a13835cb612",
+  "results\\detector_chung_20261209\\chay_lai_v8n\\scoring\\bdd\\summary.json": "2b46d62363d5446d34b2a19c5cc4a7872849b683ae3c432d7ee88ef3134182ad",
+  "results\\detector_chung_20261209\\chay_lai_v8n\\scoring\\ua\\summary.json": "ec06175315d8213a9b92e02aff04a6e3bb269303612d84c0660ebbb96b74f716"
+ },
+ "source_two_stage": "results/six_two_stage_20261214/test_scores.json"
+}

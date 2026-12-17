@@ -1,0 +1,17 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small
+\captionof{table}{AP50 theo lớp của YOLOv8n mixed5 qua TensorRT trên bộ 7\,190 ảnh.}
+\label{tab:ap-native}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Hộp nhãn chuẩn & \shortstack{$640\times640$\\(\%)} & \shortstack{$384\times640$\\(\%)} & \shortstack{SiLU precise\\(\%)}\\\midrule
+car & 53\,204 & 84,99 & 84,95 & 84,95\\
+truck & 3\,054 & 44,27 & 44,37 & 44,36\\
+bus & 1\,469 & 52,04 & 51,91 & 51,89\\
+motorcycle & 226 & 37,79 & 38,11 & 38,17\\
+bicycle & 407 & 20,23 & 20,62 & 20,66\\\midrule
+\textit{mAP50} &  & 47,86 & 47,99 & 48,01\\
+\textit{mAP50--95} &  & 32,49 & 32,42 & 32,45\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Engine FP16 chạy trên Jetson Nano, cùng bộ ảnh và bộ chấm. $640\times640$ ứng với mốc M0, $384\times640$ với M1 và M2, SiLU precise với M3 trong Bảng~\ref{tab:nano-silu}. Xe máy và xe đạp có ít hộp nhãn chuẩn. Nguồn: \hyperref[exp:r167]{TN9}.\end{minipage}
+\end{minipage}\par\smallskip

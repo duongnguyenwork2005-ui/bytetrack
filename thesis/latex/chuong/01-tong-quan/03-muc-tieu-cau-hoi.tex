@@ -1,0 +1,15 @@
+\section{Mục tiêu và phạm vi nghiên cứu}
+Mục tiêu của khóa luận là đánh giá các cấu hình ước lượng trạng thái phi tuyến EKF, UKF và PF trong bài toán theo dõi phương tiện giao thông bằng ByteTrack, lấy KF tuyến tính với mô hình CV làm đối chứng, đồng thời triển khai và tối ưu hệ thống trên Jetson Nano. Các mục tiêu cụ thể gồm:
+\begin{enumerate}
+  \item Xây dựng phép so sánh KF, EKF, UKF và PF trong cùng ByteTrack, với cùng đầu vào phát hiện, quy tắc liên kết và cách chấm điểm.
+  \item Đánh giá khả năng giữ ID trên toàn bộ dữ liệu và trong các kịch bản phương tiện đổi hướng và bị che khuất.
+  \item Huấn luyện và lựa chọn một bộ phát hiện năm lớp dùng chung cho mọi phép so sánh.
+  \item Triển khai hệ thống trên Jetson Nano, tối ưu tốc độ và đo lại chất lượng sau mỗi bước tối ưu.
+\end{enumerate}
+
+Khóa luận tập trung trả lời ba câu hỏi:
+\begin{description}
+  \item[Câu hỏi 1.] Với cùng đầu vào phát hiện và cùng ByteTrack, EKF, UKF và PF thay đổi số lần đổi ID và chất lượng theo dõi tổng thể như thế nào so với KF?
+  \item[Câu hỏi 2.] Khác biệt giữa các bộ lọc thể hiện ra sao trong các kịch bản đổi hướng và che khuất?
+  \item[Câu hỏi 3.] Những bước xử lý nào giới hạn tốc độ trên Jetson Nano, và có thể tăng tốc đến mức nào mà không làm giảm chất lượng phát hiện và theo dõi?
+\end{description}

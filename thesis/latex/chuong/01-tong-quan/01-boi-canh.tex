@@ -1,0 +1,11 @@
+\section{Đặt vấn đề}\label{sec:boi-canh}
+Video giao thông cho biết sự hiện diện, vị trí và chuyển động của phương tiện trong vùng quan sát. Các ứng dụng như đếm xe, phân tích hướng di chuyển hay đo thời gian xe đi qua một khu vực đều cần biết phương tiện ở khung hình hiện tại có phải là phương tiện đã thấy ở các khung trước hay không. Vì vậy, bài toán theo dõi đa đối tượng (Multi-Object Tracking -- MOT) gồm hai việc: xác định hộp bao của từng xe và gán cho mỗi xe một mã định danh (ID) nhất quán theo thời gian. Khi một xe bị gán ID mới, quỹ đạo của nó bị tách thành nhiều đoạn; khi hai xe đổi ID cho nhau, hành trình của cả hai đều sai, dù từng hộp bao riêng lẻ vẫn nằm đúng trên ảnh.
+
+Trong theo dõi phương tiện, hệ thống phải xử lý một số tình huống khó sau:
+\begin{enumerate}
+  \item \textbf{Chuyển động phi tuyến:} tại nút giao hoặc vòng xuyến, hướng di chuyển của xe thay đổi theo thời gian. Giả thiết xe tiếp tục đi thẳng trong khoảng dự đoán có thể làm vị trí dự đoán lệch khỏi quan sát thực.
+  \item \textbf{Che khuất:} khi bị xe lớn hoặc vật cản che, phương tiện có thể chỉ được phát hiện một phần, nhận điểm tin cậy thấp hoặc mất phát hiện trong vài khung. Bộ theo dõi phải dựa vào trạng thái đã ước lượng để giữ quỹ đạo và nối lại khi xe xuất hiện trở lại.
+  \item \textbf{Ràng buộc thiết bị nhúng:} trên Jetson Nano, chất lượng theo dõi phải được xét cùng chi phí xử lý. Một bộ lọc dự đoán tốt hơn có thể làm giảm tốc độ, còn tăng tốc bộ phát hiện có thể làm giảm chất lượng phát hiện.
+\end{enumerate}
+
+Bộ lọc ước lượng trạng thái dự đoán vị trí và kích thước hộp bao trước bước liên kết, nên ảnh hưởng trực tiếp đến hai tình huống đầu. Bộ lọc Kalman (KF) với mô hình vận tốc không đổi (CV) có chi phí thấp và được dùng phổ biến trong các bộ theo dõi trực tuyến \cite{sort}. Các bộ lọc Kalman mở rộng (EKF), Kalman unscented (UKF) và bộ lọc hạt (PF) có thể dùng mô hình chuyển động phi tuyến.

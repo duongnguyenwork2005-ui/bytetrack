@@ -1,0 +1,81 @@
+\section{Chỉ số đánh giá}\label{sec:metrics-theory}
+Khóa luận cần đánh giá đồng thời khả năng tìm đủ phương tiện, duy trì danh tính và xử lý kịp trên thiết bị nhúng. Vì vậy, các chỉ số phát hiện được đọc cùng chỉ số danh tính và thời gian chạy. Cách đọc này giúp nhận ra trường hợp giảm đổi ID đi kèm tăng bỏ sót, hoặc tăng FPS đi kèm suy giảm chất lượng ở xe máy nhỏ hay trong đoạn che khuất.
+
+\subsection{Các chỉ số đánh giá phát hiện}
+Đánh giá bộ phát hiện được thực hiện trên những hộp dự đoán và nhãn lớp trước bước liên kết quỹ đạo. Một dự đoán được xem là đúng khi thỏa điều kiện lớp và điều kiện ghép hình học của giao thức. Precision đo tỷ lệ hộp dự đoán được chấp nhận là đúng; recall đo tỷ lệ đối tượng nhãn chuẩn được tìm thấy. Giá trị cao hơn theo từng chỉ số là tốt hơn trong cùng điều kiện chấm. Precision giúp nhận diện phát hiện dư, còn recall cho biết mức bỏ sót có thể giới hạn đầu vào theo dõi, nhất là ở xe máy nhỏ hoặc chỉ còn một phần quan sát. Với một ngưỡng điểm và một ngưỡng IoU đã xác định, precision và recall được tính bởi
+\begin{equation}
+ \operatorname{Precision}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
+ \operatorname{Recall}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}.
+ \label{eq:precision-recall}
+\end{equation}
+Trong đó, TP là số dự đoán được ghép đúng, FP là số dự đoán không được chấp nhận và FN là số đối tượng nhãn chuẩn không được phát hiện. Mỗi đối tượng nhãn chuẩn chỉ được ghép theo quy tắc của bộ chấm; nhiều hộp cùng phủ một xe không đồng thời được tính là nhiều lần phát hiện đúng cho xe đó. Vùng bỏ qua, lớp không được đánh giá và giới hạn số dự đoán cũng phải được xử lý nhất quán.
+Khi quét ngưỡng điểm, precision và recall tạo thành đường quan hệ $P(r)$. AP tóm tắt quan hệ này qua các ngưỡng, bổ sung cho precision và recall tại một mức điểm riêng lẻ; trong cùng cách chấm, AP cao hơn biểu thị chất lượng phát hiện tốt hơn. AP của một lớp được hiểu là diện tích dưới đường precision theo recall sau bước nội suy của giao thức:
+\begin{equation}
+ \operatorname{AP}=\int_0^1P_{\mathrm{interp}}(r)\,dr.
+ \label{eq:ap}
+\end{equation}
+Giá trị báo cáo thực tế được tính bằng quy tắc rời rạc của bộ đánh giá. Chẳng hạn, giao thức COCO sử dụng tập mức recall và các ngưỡng IoU xác định trong mã đánh giá tham chiếu \cite{coco_api}. Do cách nội suy hoặc xử lý nhãn có thể khác nhau, hai báo cáo cùng sử dụng tên AP chưa chắc hoàn toàn tương đương.
+mAP tổng hợp AP giữa các lớp, còn kết quả từng lớp giúp tránh bỏ qua sự suy giảm ở nhóm phương tiện cụ thể. So sánh mAP chỉ có ý nghĩa khi giữ cùng các lớp và mức yêu cầu định vị; giá trị cao hơn là tốt hơn trong điều kiện đó. Với $C$ lớp được đánh giá, trung bình AP tại ngưỡng IoU $\tau$ là
+\begin{equation}
+ \operatorname{mAP}_{\tau}=\frac{1}{C}\sum_{c=1}^{C}\operatorname{AP}_{c,\tau}.
+ \label{eq:map}
+\end{equation}
+mAP50 dùng $\tau=0{,}50$; mAP50--95 lấy trung bình trên các ngưỡng $0{,}50;0{,}55;\ldots;0{,}95$ và các lớp hợp lệ. Khóa luận báo cáo cả kết quả theo lớp, vì sự cải thiện của lớp xuất hiện nhiều có thể đi kèm suy giảm ở xe máy hoặc xe đạp. Precision và recall chỉ phản ánh một ngưỡng điểm, còn AP tổng hợp trên nhiều ngưỡng.
+
+\subsection{Các chỉ số IDSW và IDF1}
+Ở tầng theo dõi, hộp và ID đầu ra được đối chiếu với nhãn quỹ đạo bằng giao thức cố định. IDSW phản ánh số lần một đối tượng nhãn chuẩn đang có lịch sử ghép chuyển sang một ID dự đoán khác theo quy tắc của bộ chấm. Trong cách đếm CLEAR của TrackEval, một đối tượng vẫn có thể bị tính đổi ID khi được ghép lại sau một khoảng mất dấu \cite{trackeval_clear}. Vì vậy, cắt riêng một cửa sổ hoặc một nhóm khung có thể làm thay đổi lịch sử cần để nhận diện sự kiện.
+
+IDSW càng thấp thường cho thấy ít lỗi chuyển danh tính hơn trên cùng phạm vi đánh giá. Tuy nhiên, một cấu hình bỏ sót nhiều đối tượng có ít cơ hội tạo lỗi đổi ID. Do đó, cần xem đồng thời số đối tượng được theo dõi và các lỗi bỏ sót. Khi phân tích nhóm rẽ hoặc che khuất, phải nêu cách giữ lịch sử ghép từ toàn chuỗi.
+
+IDF1 đánh giá mức nhất quán danh tính dựa trên phép gán ở cấp quỹ đạo \cite{ristani}. IDF1 cao hơn cho thấy danh tính được duy trì nhất quán hơn trong cùng cách chấm. Chỉ số này bổ sung cho số lần đổi ID bằng cách xét các quan sát gắn với danh tính trên toàn quỹ đạo, phù hợp để nhận diện các đoạn bị chia cắt khi phương tiện mất rồi có lại quan sát. Công thức là
+\begin{equation}
+ \operatorname{IDF1}=
+ \frac{2\operatorname{IDTP}}
+ {2\operatorname{IDTP}+\operatorname{IDFP}+\operatorname{IDFN}},
+ \label{eq:idf1}
+\end{equation}
+trong đó IDTP, IDFP và IDFN được xác định bằng phép ghép danh tính trên toàn bộ các quỹ đạo. Chúng không đồng nhất với TP, FP và FN của một phép ghép phát hiện tại từng khung. Một hệ thống có nhiều đoạn ngắn cùng bám đúng vị trí có thể đạt độ phủ hình học khá nhưng vẫn bị giảm IDF1 vì danh tính thiếu liên tục.
+
+\subsection{Chỉ số HOTA}
+HOTA đánh giá đồng thời chất lượng phát hiện và liên kết ở nhiều mức yêu cầu về định vị \cite{hota}. Giá trị cao hơn là tốt hơn trong cùng giao thức. Việc đọc HOTA cùng IDSW giúp đánh giá cả các phương tiện được quan sát và tính nhất quán liên kết. Tại ngưỡng tương đồng hình học $\gamma$, đặt
+\begin{equation}
+ \operatorname{DetA}_{\gamma}=
+ \frac{|\mathrm{TP}_{\gamma}|}
+ {|\mathrm{TP}_{\gamma}|+|\mathrm{FN}_{\gamma}|+|\mathrm{FP}_{\gamma}|}.
+ \label{eq:hota-deta}
+\end{equation}
+Với mỗi cặp phát hiện đã ghép đúng $c$, xét hai quỹ đạo chứa cặp đó. TPA$(c)$ là các lần ghép đúng giữa cùng hai danh tính; FNA$(c)$ là phần của quỹ đạo nhãn chuẩn không liên kết đúng với danh tính dự đoán đang xét, còn FPA$(c)$ là phần của quỹ đạo dự đoán không liên kết đúng với danh tính nhãn chuẩn đang xét. Khi đó,
+\begin{align}
+ \mathcal A(c)&=\frac{|\operatorname{TPA}(c)|}
+ {|\operatorname{TPA}(c)|+|\operatorname{FNA}(c)|+|\operatorname{FPA}(c)|},\label{eq:hota-association}\\
+ \operatorname{AssA}_{\gamma}&=
+ \frac{1}{|\mathrm{TP}_{\gamma}|}\sum_{c\in\mathrm{TP}_{\gamma}}\mathcal A(c),\label{eq:hota-assa}\\
+ \operatorname{HOTA}_{\gamma}&=
+ \sqrt{\operatorname{DetA}_{\gamma}\operatorname{AssA}_{\gamma}}.
+ \label{eq:hota-at-threshold}
+\end{align}
+Các trường hợp tập ghép đúng rỗng được xử lý theo quy ước của bộ đánh giá. HOTA cuối cùng lấy trung bình $\operatorname{HOTA}_{\gamma}$ trên tập ngưỡng; trong cách tính thông dụng của TrackEval, tập này là $0{,}05;0{,}10;\ldots;0{,}95$. Không lấy căn tích của DetA trung bình và AssA trung bình để thay cho bước tính HOTA tại từng ngưỡng rồi mới gộp.
+HOTA được tính độc lập với IDSW. Một cấu hình có ít đổi ID hơn nhưng bỏ sót nhiều hơn vẫn có thể đạt HOTA thấp. Ngược lại, tăng độ phủ và liên kết được nhiều quan sát hơn có thể làm HOTA tăng dù tổng số đổi ID tăng. Vì vậy, khóa luận phân tích IDSW cùng HOTA, IDF1, FN và FP trên cùng tập đầu vào. Những lỗi FN, FP từ CLEAR và những thành phần cùng tên trong HOTA cũng cần được nhận diện theo đúng ngưỡng ghép và quy tắc của mỗi metric.
+
+Khi tổng hợp nhiều video, các chỉ số đếm như IDSW có thể được cộng theo quy tắc báo cáo. HOTA và IDF1 phải được gộp bằng thống kê cùng hàm tổng hợp của bộ chấm, thay cho việc mặc định lấy trung bình số học điểm từng video. Với PF, trước hết gộp các video trong từng lần chạy, sau đó mới lấy trung bình kết quả giữa các seed. Hai bước tổng hợp này có ý nghĩa khác nhau.
+
+\subsection{Tốc độ xử lý, độ trễ và chi phí tính toán}
+FPS biểu thị số khung xử lý được trong một giây; giá trị cao hơn tương ứng thông lượng lớn hơn khi giữ cùng đầu vào và công việc. Chỉ số này cho biết cấu hình có đáp ứng nhịp xử lý trên Nano hay không, còn độ trễ cho biết thời gian chờ kết quả của từng khung. Với $N_f$ khung được xử lý trong khoảng đo $T$ giây, thông lượng toàn đường xử lý được xác định bởi
+\begin{equation}
+ \operatorname{FPS}_{\mathrm{pipeline}}=\frac{N_f}{T}.
+ \label{eq:pipeline-fps}
+\end{equation}
+Khoảng đo có thể gồm đọc, giải mã, tiền xử lý, truyền dữ liệu, suy luận, hậu xử lý, cập nhật bộ theo dõi và hiển thị, nên FPS của hai cấu hình chỉ so được khi khoảng đo giống nhau. Khi bỏ các khung chạy khởi động (warm-up), $N_f$ và $T$ chỉ tính phần còn lại. FPS nguồn video và FPS xử lý là hai đại lượng khác nhau: một đại lượng mô tả nhịp đầu vào, đại lượng còn lại mô tả năng lực thực thi của cấu hình.
+
+Với cùng hai mốc đo, độ trễ thấp hơn nghĩa là kết quả của khung được trả sớm hơn. Độ trễ của khung $k$ là $L_k=t_k^{\mathrm{out}}-t_k^{\mathrm{in}}$ và thường được tóm tắt bằng trung vị và phân vị 90\% của tập $\{L_k\}$. Khi các công đoạn chồng lấp hoặc có hàng đợi, tăng thông lượng không đảm bảo độ trễ từng khung giảm. Thời gian chạy mạng trên GPU chỉ là một phần của $L_k$.
+Khi chạy nhiều video, trung bình FPS theo video và FPS gộp theo thời gian có công thức khác nhau:
+\begin{equation}
+ \overline{\operatorname{FPS}}=\frac{1}{V}\sum_{v=1}^{V}\frac{N_v}{T_v},\qquad
+ \operatorname{FPS}_{\text{gộp}}=\frac{\sum_vN_v}{\sum_vT_v}.
+ \label{eq:fps-aggregation}
+\end{equation}
+Trong đó, $V$ là số video, $N_v,T_v$ là số khung và thời gian của phép đo $v$. Hai giá trị khác nhau khi các video có độ dài hoặc tốc độ xử lý khác nhau. Phần trăm tăng FPS cũng khác phần trăm giảm thời gian xử lý mỗi khung, dù cả hai cùng mô tả một thay đổi tốc độ.
+
+GPU-time trong phép đo bằng công cụ trtexec là thời gian thực thi engine (bản thực thi mô hình do TensorRT dựng) trên GPU, tính bằng mili giây; nó tách khỏi phần đọc ảnh và cập nhật bộ theo dõi. Thời gian tracker.update trên máy tính cá nhân (PC) cũng tính bằng mili giây cho một lần gọi, gồm toàn bộ công việc của bộ theo dõi trong lần gọi đó, trong đó có bước dự đoán và hiệu chỉnh của bộ lọc. Trong cùng khối lượng công việc và cùng thiết bị, thời gian thấp hơn biểu thị chi phí nhỏ hơn. Hai đại lượng này giúp xác định công đoạn cần tối ưu, còn FPS toàn pipeline vẫn được đo riêng.
+
+Đối với bộ lọc, thời gian cập nhật chỉ là một phần của pipeline. KF/EKF/UKF chủ yếu chịu chi phí các phép toán trên trạng thái và hiệp phương sai; UKF cần thêm nhiều lần đánh giá hàm trên sigma points. PF cần lan truyền và tính likelihood cho $N$ hạt của mỗi quỹ đạo, nên số hạt và số xe đang được theo dõi đều ảnh hưởng đến tải xử lý.

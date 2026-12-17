@@ -1,0 +1,38 @@
+% !TeX program = xelatex
+% Biên dịch bản đang viết: .\build.ps1
+% Bản thảo đầy đủ sáu chương: .\build.ps1
+\documentclass[12pt,a4paper,oneside]{report}
+\input{cau-hinh/dinh-dang}
+\input{cau-hinh/thong-tin}
+\input{cau-hinh/bia}
+\hypersetup{pdftitle={\TenDeTai},pdfauthor={\SinhVien}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+\trangbia{0}
+\trangbia{1}
+\clearpage\pagenumbering{roman}\pagestyle{plain}\hypersetup{pageanchor=true}
+\input{phan-dau/01-tom-tat}
+\input{phan-dau/02-loi-cam-doan}
+\input{phan-dau/03-loi-cam-on}
+\clearpage\tableofcontents
+\clearpage\listoffigures
+\clearpage\listoftables
+\input{phan-dau/04-tu-viet-tat}
+\clearpage\pagenumbering{arabic}\pagestyle{plain}
+\input{chuong/01-tong-quan/chuong}
+\input{chuong/02-co-so-ly-thuyet/chuong}
+\input{chuong/03-thiet-ke-he-thong/chuong}
+\input{chuong/04-trien-khai-jetson/chuong}
+\input{chuong/05-thuc-nghiem-danh-gia/chuong}
+\input{chuong/06-ket-luan/chuong}
+\appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{Phụ lục\ }}
+\input{phu-luc/chuong}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\begingroup
+\interlinepenalty=10000
+\bibliographystyle{unsrt}
+\bibliography{tai-lieu/tai-lieu}
+\endgroup
+\end{document}

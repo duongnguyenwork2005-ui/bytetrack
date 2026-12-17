@@ -1,0 +1,26 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\captionof{table}{Bốn ứng viên mỗi bộ lọc trên 12 video phát triển.}\label{tab:calibration-dev}
+\begin{tabular}{@{}llrrrrrl@{}}\toprule
+Bộ lọc & Hệ số & HOTA (\%) & IDF1 (\%) & IDSW & FN & FP & Chọn\\\midrule
+KF & 1,0 & 69,61 & 84,02 & 264 & 19\,131 & 11\,247 & --\\
+KF & 0,5 & 69,64 & 84,08 & 273 & 19\,195 & 11\,271 & Có\\
+KF & 2,0 & 69,37 & 83,55 & 269 & 19\,104 & 11\,235 & --\\
+KF & 4,0 & 69,26 & 83,29 & 287 & 19\,129 & 11\,145 & --\\
+\midrule
+EKF & 1,0 & 69,44 & 83,51 & 283 & 19\,110 & 11\,246 & Có\\
+EKF & 0,5 & 69,29 & 83,30 & 272 & 19\,124 & 11\,262 & --\\
+EKF & 2,0 & 69,29 & 83,27 & 289 & 19\,116 & 11\,251 & --\\
+EKF & 4,0 & 69,25 & 83,22 & 285 & 19\,130 & 11\,203 & --\\
+\midrule
+UKF & 1,0 & 69,41 & 83,50 & 287 & 19\,116 & 11\,264 & Có\\
+UKF & 0,5 & 69,26 & 83,24 & 280 & 19\,115 & 11\,264 & --\\
+UKF & 2,0 & 69,31 & 83,30 & 279 & 19\,114 & 11\,246 & --\\
+UKF & 4,0 & 69,31 & 83,34 & 284 & 19\,131 & 11\,200 & --\\
+\midrule
+PF & 1,0 & 69,45 & 83,50 & 282,33 & 19\,118,33 & 11\,278,67 & Có\\
+PF & 0,5 & 69,27 & 83,18 & 279,33 & 19\,121,33 & 11\,278,00 & --\\
+PF & 2,0 & 69,32 & 83,25 & 286,67 & 19\,124,67 & 11\,279,00 & --\\
+PF & 4,0 & 69,20 & 83,07 & 294,00 & 19\,133,33 & 11\,221,00 & --\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Ngưỡng vào 0,25. PF: trung bình ba seed. Hệ số nhân độ lệch chuẩn vận tốc cơ sở $1/160$, tác động cả nhiễu quá trình và khởi tạo theo mã hiện hành. Mỗi bộ lọc thử bốn ứng viên; PF chấm riêng từng seed rồi lấy trung bình điểm gộp. Chọn HOTA cao nhất, sau đó xét IDSW, FN và mức gần hệ số 1 nếu bằng điểm. Nguồn: \hyperref[exp:calibration]{TN12}.\end{minipage}\end{minipage}\par\smallskip

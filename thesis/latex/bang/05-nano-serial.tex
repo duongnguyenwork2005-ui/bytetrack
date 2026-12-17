@@ -1,0 +1,16 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering\small
+\setlength{\tabcolsep}{5pt}
+\captionof{table}{Thời gian từng công đoạn khi xử lý tuần tự trên Nano.}\label{tab:nano-serial}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{M0 (ms)} & \multicolumn{2}{c}{M3 (ms)}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}Công đoạn & Trung vị & p90 & Trung vị & p90\\\midrule
+Giải mã JPEG & 15,31 & 17,27 & 15,67 & 17,26\\
+Tô vùng bỏ qua & 0,16 & 1,41 & 0,15 & 1,44\\
+Tiền xử lý CPU & 4,50 & 6,11 & -- & --\\
+Truyền CPU sang GPU & 2,49 & 2,61 & 1,43 & 1,58\\
+Tiền xử lý CUDA & -- & -- & 0,89 & 0,95\\
+Suy luận TensorRT & 62,28 & 62,38 & 28,15 & 28,22\\
+Truyền GPU về CPU & 0,35 & 0,40 & 0,33 & 0,39\\
+Hậu xử lý & 3,34 & 6,39 & 2,31 & 2,56\\
+Cập nhật KF & 4,90 & 6,77 & 5,05 & 7,08\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Bốn đoạn (hai BDD, hai UA), hai lượt lặp, 150 khung/đoạn; bỏ 25 khung đầu, còn 1\,000 khung đo cho mỗi cấu hình. Dấu --: công đoạn không chạy ở cấu hình đó. M0 tải tensor đã tiền xử lý; M3 tải ảnh BGR rồi tiền xử lý CUDA. Nguồn: \hyperref[exp:nano-four]{TN10}.\end{minipage}\end{minipage}\par\smallskip

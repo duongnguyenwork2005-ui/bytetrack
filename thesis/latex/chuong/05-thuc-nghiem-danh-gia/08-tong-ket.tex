@@ -1,0 +1,4 @@
+\section{Tổng kết chương}
+Hai bước liên kết đã được kiểm chứng bằng số cặp ghép thực tế trên cả sáu tập. Chênh lệch HOTA so với KF có khoảng bootstrap dương cho EKF/PF trên BDD, EKF/UKF trên UA, UKF/PF trên FastTracker, cả ba trên SVMOT và EKF/PF trên HELMET; các trường hợp còn lại chứa không. Trên 111 sự kiện che khuất cố định, ba bộ lọc phi tuyến giữ ID nhiều hơn KF, nhưng hạ ngưỡng không làm số sự kiện giữ ID của mọi bộ lọc tăng lên.
+
+Đối chứng nhiễu đo ở ngưỡng 0,25 cho mức tăng HOTA 1,11--3,41 điểm khi dùng $R(c)$, lớn hơn nhiều chênh lệch do thay bộ lọc. Trên Nano, tối ưu nâng FPS trung bình từ 10,81 lên 28,65; M3 với KF đã khớp chất lượng giữa hai phép đo. UKF và PF có những đoạn dưới 15 FPS, nên lựa chọn triển khai phụ thuộc cả chất lượng và giới hạn thời gian ở cảnh khó.

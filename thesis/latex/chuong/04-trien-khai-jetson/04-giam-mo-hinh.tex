@@ -1,0 +1,16 @@
+\section{Khảo sát giảm mô hình}
+Khảo sát giảm mô hình được thực hiện trên YOLOv8n mixed5 bằng hai cách: cắt kênh mạng và giảm kích thước ảnh đầu vào. Các nhánh dùng TensorRT FP16 cùng tiền xử lý CUDA, hậu xử lý và giải mã gối đầu, trước bước hợp nhất SiLU.
+
+Pruning có cấu trúc loại hẳn các kênh khỏi mạng để giảm kích thước tensor và khối lượng tính toán \cite{pruning}. Cấu hình khảo sát cắt một nửa số kênh ẩn tại các vị trí đã chọn ở thân và đầu mạng. Số tham số giảm 32,75\%, còn số phép nhân--cộng của các lớp tích chập giảm 37,55\%. Mô hình được huấn luyện phục hồi bảy epoch, kết hợp mất mát phát hiện với thông tin từ mô hình gốc theo phương pháp truyền tri thức \cite{distillation}. Một bản mô hình gốc cũng được huấn luyện thêm bảy epoch với cùng dữ liệu và cách huấn luyện để làm đối chứng. Cả hai nhánh dùng mô hình ở epoch cuối. Bộ huấn luyện phục hồi gồm 5\,200 ảnh: 5\,000 ảnh BDD100K và UA-DETRAC cùng 200 ảnh RideSafe; 300 ảnh khác dùng để theo dõi chất lượng.
+
+Hai nhánh giảm kích thước ảnh giữ nguyên trọng số, đổi đầu vào $384\times640$ thành $352\times608$ hoặc $320\times576$. Số điểm ảnh giảm tương ứng 12,92\% và 25\%; ảnh được thu theo cùng tỷ lệ rồi đệm để vừa đầu vào mạng.
+
+Bảng~\ref{tab:nano-prune} trình bày FPS trung bình trên 80 đoạn và chất lượng phát hiện trên 7\,190 ảnh val nội bộ. Mỗi đoạn có 150 ảnh, bỏ 25 ảnh đầu khi tính FPS; chất lượng phát hiện được chấm bằng đầu ra TensorRT thu trực tiếp trên Nano.
+\input{bang/05-nano-prune}
+Cắt kênh tăng 15,63\% FPS so với gốc, đi kèm giảm 6,16 điểm phần trăm mAP50. So với đối chứng cùng huấn luyện bảy epoch, mức giảm mAP50 là 6,26 điểm. Hai kích thước ảnh nhỏ hơn tăng 8,39\% và 20,30\% FPS, nhưng mAP50 giảm 1,43 và 2,36 điểm. Cả ba phương án đều vượt mức giảm mAP50 cho phép là 0,5 điểm phần trăm.
+
+Chất lượng theo dõi với KF trên cùng 80 đoạn được trình bày trong Bảng~\ref{tab:nano-prune-tracking}.
+\input{bang/05-nano-prune-tracking}
+HOTA của ba phương án giảm mô hình đều thấp hơn gốc trên cả BDD100K và UA-DETRAC. Hai nhánh ảnh nhỏ có ít lần đổi ID hơn trên BDD, còn trên UA số lần đổi ID tăng. Các cấu hình khảo sát không đạt điều kiện chất lượng phát hiện đã đặt, nên hệ thống giữ mô hình gốc và tăng tốc bằng các bước tối ưu xử lý dữ liệu.
+
+

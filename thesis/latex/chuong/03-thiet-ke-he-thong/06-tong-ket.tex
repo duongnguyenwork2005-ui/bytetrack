@@ -1,0 +1,2 @@
+\section{Tổng kết chương}
+Hệ thống sử dụng YOLO để tạo quan sát và ByteTrack để liên kết, quản lý quỹ đạo. Dữ liệu huấn luyện, xác thực và đánh giá bộ phát hiện được xác định riêng với dữ liệu dùng để chọn cấu hình bộ lọc. YOLOv8n mixed5 được chọn làm bộ phát hiện chung trên val nội bộ và cấp cùng đầu vào cho mọi phép so bộ lọc. KF với mô hình CV là baseline; EKF, UKF và PF được tích hợp qua cùng giao diện hộp và quy tắc liên kết. Quy tắc nhiễu đo theo điểm tin cậy được áp dụng chung trong phép so.

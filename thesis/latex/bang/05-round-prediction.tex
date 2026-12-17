@@ -1,0 +1,12 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Sai số tâm dự đoán trước liên kết trên RoundaboutHD.}\label{tab:round-prediction}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Nhịp & Nhóm & Mẫu & KF & EKF & UKF & PF\\\midrule
+Gốc & Toàn cảnh & 149\,516 & 8,04 & 7,72 & 7,77 & 7,63\\
+Gốc & Nhóm rẽ & 10\,768 & 5,44 & 5,35 & 5,37 & 5,04\\
+Một phần ba & Toàn cảnh & 41\,092 & 25,79 & 21,95 & 21,90 & 21,73\\
+Một phần ba & Nhóm rẽ & 3\,291 & 30,11 & 29,41 & 29,28 & 28,69\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Trung bình khoảng cách Euclid giữa tâm dự đoán và tâm nhãn, đơn vị pixel. Chỉ xét nhãn được ghép tại khung xử lý ngay trước và có dự đoán trước bước ghép hiện tại ở cả sáu lượt bộ lọc/seed. Không chọn theo kết quả ghép tại khung đang chấm. Mẫu chung riêng cho từng nhịp; nhóm rẽ dùng nhãn tại Bảng~\ref{tab:round-native}. PF: trung bình ba seed. Toàn bộ đầu ra quỹ đạo khớp lần chạy dùng chấm HOTA.
+\end{minipage}\end{minipage}\par\smallskip

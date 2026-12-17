@@ -1,0 +1,11 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Kết quả theo dõi trên RoundaboutHD.}\label{tab:round-5fps}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Bộ lọc & HOTA (\%) & IDF1 (\%) & IDSW & FN\\\midrule
+KF & 40,31 & 50,76 & 937 & 35\,706\\
+EKF & 40,96 & 51,79 & 810 & 34\,700\\
+UKF & 41,00 & 51,83 & 823 & 34\,711\\
+PF & 41,08 & 51,92 & 803,67 & 34\,655,67\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Bốn camera, lấy một khung trong ba khung gốc, điểm $>0{,}10$, buffer 6 khung. PF: trung bình ba seed. Nguồn: \hyperref[exp:dc-kichban]{TN8}.\end{minipage}\end{minipage}\par\smallskip

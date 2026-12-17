@@ -1,0 +1,26 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\captionof{table}{Đối chứng ngưỡng đầu vào và nhiễu đo trên toàn tập.}\label{tab:controls}
+\begin{tabular}{@{}lllrrrrr@{}}\toprule
+Tập & Cấu hình & Ngưỡng & HOTA (\%) & IDF1 (\%) & IDSW & FN & FP\\\midrule
+BDD100K & KF & 0,10 & 48,29 & 57,02 & 9\,021 & 176\,895 & 17\,954\\
+BDD100K & EKF & 0,10 & 48,47 & 57,38 & 8\,491 & 177\,440 & 17\,531\\
+BDD100K & UKF & 0,10 & 48,25 & 57,08 & 8\,684 & 177\,459 & 17\,555\\
+BDD100K & PF & 0,10 & 48,41 & 57,31 & 8\,214,67 & 177\,656,00 & 17\,605,67\\
+BDD100K & KF $R_0$ & 0,25 & 44,67 & 53,99 & 11\,030 & 186\,042 & 17\,905\\
+\midrule
+UA-DETRAC & KF & 0,10 & 62,11 & 73,30 & 1\,989 & 158\,701 & 63\,574\\
+UA-DETRAC & EKF & 0,10 & 62,39 & 73,82 & 1\,977 & 158\,778 & 63\,205\\
+UA-DETRAC & UKF & 0,10 & 62,43 & 73,92 & 1\,985 & 158\,663 & 63\,286\\
+UA-DETRAC & PF & 0,10 & 62,22 & 73,69 & 2\,011,67 & 158\,580,67 & 63\,743,33\\
+UA-DETRAC & KF $R_0$ & 0,25 & 61,31 & 73,48 & 2\,472 & 172\,463 & 54\,719\\
+\midrule
+HELMET & KF & 0,10 & 35,20 & 44,28 & 1\,018 & 27\,789 & 23\,212\\
+HELMET & EKF & 0,10 & 35,55 & 44,86 & 797 & 27\,386 & 23\,174\\
+HELMET & UKF & 0,10 & 35,47 & 44,70 & 816 & 27\,391 & 23\,257\\
+HELMET & PF & 0,10 & 35,50 & 44,80 & 805,33 & 27\,373,00 & 23\,235,33\\
+HELMET & KF $R_0$ & 0,25 & 32,24 & 40,61 & 1\,340 & 30\,854 & 19\,890\\
+HELMET & KF tạo $0{,}10$ & 0,10 & 35,20 & 44,28 & 1\,018 & 27\,789 & 23\,212\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize PF: trung bình ba seed. Ngưỡng là điểm tiền lọc. KF $R_0$: bỏ điều chỉnh nhiễu theo điểm tin cậy. KF tạo $0{,}10$: hạ thêm ngưỡng tạo quỹ đạo; ngưỡng chia nhóm điểm cao vẫn là $0{,}25$. Các nhánh khác giữ ngưỡng tạo quỹ đạo $0{,}25$ và quy tắc $R(c)$. Nguồn: \hyperref[exp:controls]{TN11}.\end{minipage}
+\end{minipage}\par\smallskip

@@ -1,0 +1,14 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Tốc độ và chất lượng sau từng bước tối ưu trên Jetson Nano với YOLOv8n mixed5.}
+\label{tab:nano-silu}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Mốc & \shortstack{FPS\\BDD} & \shortstack{FPS\\UA} & \shortstack{FPS\\chung} & \shortstack{Tăng\\(\%)} & \shortstack{mAP50\\(\%)} & \shortstack{HOTA\\BDD} & \shortstack{HOTA\\UA} & \shortstack{IDSW\\BDD} & \shortstack{IDSW\\UA}\\\midrule
+M0: chưa tối ưu & 10,55 & 11,07 & 10,81 & -- & 47,86 & 47,73 & 67,82 & 1\,317 & 231\\
+M1: + đầu vào, tiền xử lý & 15,11 & 16,85 & 15,98 & 47,9 & 47,99 & 47,77 & 67,62 & 1\,309 & 221\\
+M2: + hậu xử lý, giải mã & 22,54 & 21,61 & 22,08 & 38,1 & 47,99 & 47,77 & 67,62 & 1\,309 & 221\\
+M3: + hợp nhất SiLU & 29,39 & 27,90 & 28,65 & 29,8 & 48,01 & 47,75 & 67,69 & 1\,329 & 215\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize M0: engine $640\times640$, đổi kích thước và chuẩn hóa ảnh trên CPU. M1: engine $384\times640$, tiền xử lý CUDA. M2: thêm lọc sớm, NMS ma trận và giải mã gối đầu, cùng engine với M1. M3: thêm hợp nhất SiLU precise. Các bước được cộng dồn. FPS là trung bình 40 đoạn BDD, 40 đoạn UA và 80 đoạn chung; cột Tăng so FPS chung với mốc ngay trước. mAP50 chấm riêng trên 7\,190 ảnh qua TensorRT (M2 dùng cùng engine với M1). HOTA (\%) và IDSW từ KF trên 40 đoạn mỗi tập. Nguồn: \hyperref[exp:r167]{TN9}.\end{minipage}
+\end{minipage}\par\smallskip

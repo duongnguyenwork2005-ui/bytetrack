@@ -1,0 +1,23 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{SORT và các cấu hình ByteTrack trên BDD test200 và UA test40.}\label{tab:full-common}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Cấu hình & HOTA (\%) & IDF1 (\%) & IDSW & FN & FP\\\midrule
+\multicolumn{6}{@{}l}{\textit{BDD test200}}\\
+SORT & 41,76 & 49,89 & 7\,579 & 199\,199 & 10\,412\\
+ByteTrack--KF $R_0$ & 44,67 & 53,99 & 11\,030 & 186\,042 & 17\,905\\
+ByteTrack--KF $R(c)$ (0,25) & 48,08 & 56,83 & 8\,993 & 181\,581 & 14\,123\\
+ByteTrack--KF & 48,29 & 57,02 & 9\,021 & 176\,895 & 17\,954\\
+ByteTrack--EKF & 48,47 & 57,38 & 8\,491 & 177\,440 & 17\,531\\
+ByteTrack--UKF & 48,25 & 57,08 & 8\,684 & 177\,459 & 17\,555\\
+ByteTrack--PF & 48,41 & 57,31 & 8\,214,67 & 177\,656 & 17\,605,67\\
+\multicolumn{6}{@{}l}{\textit{UA test40}}\\
+SORT & 59,44 & 67,86 & 3\,424 & 176\,007 & 36\,646\\
+ByteTrack--KF $R_0$ & 61,31 & 73,48 & 2\,472 & 172\,463 & 54\,719\\
+ByteTrack--KF $R(c)$ (0,25) & 62,42 & 74,07 & 2\,368 & 167\,578 & 50\,280\\
+ByteTrack--KF & 62,11 & 73,30 & 1\,989 & 158\,701 & 63\,574\\
+ByteTrack--EKF & 62,39 & 73,82 & 1\,977 & 158\,778 & 63\,205\\
+ByteTrack--UKF & 62,43 & 73,92 & 1\,985 & 158\,663 & 63\,286\\
+ByteTrack--PF & 62,22 & 73,69 & 2\,011,67 & 158\,580,67 & 63\,743,33\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Bốn dòng ByteTrack cuối mỗi tập dùng $R(c)$, điểm $>0{,}10$ và hai bước ghép. SORT và KF $R_0$ là đối chứng ở điểm $>0{,}25$. PF: trung bình ba seed. Nguồn: \hyperref[exp:dc-bddua]{TN6}, \hyperref[exp:sort-current]{TN7}; đối chứng nhiễu cố định tại Bảng~\ref{tab:controls}.\end{minipage}\end{minipage}\par\smallskip

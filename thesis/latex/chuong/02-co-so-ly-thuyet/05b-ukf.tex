@@ -1,0 +1,48 @@
+\subsection{Bộ lọc Kalman dùng biến đổi unscented (UKF)}\label{sec:ukf-theory}
+UKF sử dụng biến đổi unscented để ước lượng các moment sau một hàm phi tuyến bằng một tập điểm đại diện, thường được gọi là sigma points \cite{julier}. Các điểm này được chọn tất định từ trung bình và hiệp phương sai, còn hạt trong PF được lấy mẫu ngẫu nhiên.
+Với trạng thái $n$ chiều, xét bộ điểm đối xứng gồm $2n+1$ phần tử. Đặt
+\begin{equation}
+ \lambda=\alpha^2(n+\kappa)-n,\qquad
+ LL^{\mathsf T}=(n+\lambda)P_{k-1}^+,
+ \label{eq:ukf-scaling}
+\end{equation}
+trong đó $\alpha,\kappa$ là tham số tỉ lệ và $L$ là một căn ma trận, có thể được tính bằng phân rã Cholesky khi ma trận phù hợp. Gọi $L_{:i}$ là cột $i$ của $L$, tập sigma points được tạo bởi
+\begin{align}
+ \boldsymbol\chi^{(0)}&=\hat{\mathbf x}_{k-1}^+,\nonumber\\
+ \boldsymbol\chi^{(i)}&=\hat{\mathbf x}_{k-1}^++L_{:i},\qquad i=1,\ldots,n,\label{eq:ukf-sigma}\\
+ \boldsymbol\chi^{(i+n)}&=\hat{\mathbf x}_{k-1}^+-L_{:i},\qquad i=1,\ldots,n.\nonumber
+\end{align}
+Trọng số cho trung bình và hiệp phương sai tương ứng là
+\begin{align}
+ W_0^{(m)}&=\frac{\lambda}{n+\lambda},\qquad
+ W_0^{(c)}=\frac{\lambda}{n+\lambda}+1-\alpha^2+\beta,\label{eq:ukf-weight0}\\
+ W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(n+\lambda)},\qquad i=1,\ldots,2n,
+ \label{eq:ukf-weights}
+\end{align}
+trong đó $\beta$ cho phép đưa thông tin về phân bố vào trọng số hiệp phương sai. Các tham số phải thỏa điều kiện tạo căn ma trận và được kiểm tra về độ ổn định số. Lựa chọn tham số cụ thể được trình bày trong phần thiết kế hệ thống. Với trạng thái CTRV chín chiều, bộ điểm này có 19 phần tử.
+Mỗi điểm được đưa qua hàm chuyển tiếp $\mathbf y_k^{(i)}=f_{k-1}(\boldsymbol\chi^{(i)})$. Với các tọa độ Euclid, các moment dự đoán được tổng hợp bởi
+\begin{align}
+ \hat{\mathbf x}_k^-&=\sum_{i=0}^{2n}W_i^{(m)}\mathbf y_k^{(i)},\label{eq:ukf-predict-mean}\\
+ P_k^-&=\sum_{i=0}^{2n}W_i^{(c)}\mathbf e_k^{(i)}\mathbf e_k^{(i)\mathsf T}+Q_{k-1},\qquad
+ \mathbf e_k^{(i)}=\mathbf y_k^{(i)}-\hat{\mathbf x}_k^-.
+ \label{eq:ukf-predict-cov}
+\end{align}
+Riêng thành phần hướng được tổng hợp theo trung bình vòng~\eqref{eq:circular-mean}, dùng $W_i^{(m)}$; hiệu góc trong $\mathbf e_k^{(i)}$ được chuẩn hóa theo~\eqref{eq:angle-wrap}. Nếu dùng trung bình cộng thông thường cho các góc gần $\pm\pi$, giá trị tổng hợp có thể lệch hẳn khỏi hướng của các điểm đại diện.
+Trong dạng UKF cộng nhiễu được xét ở đây, sau dự đoán có thể sinh lại tập sigma points $\widetilde{\boldsymbol\chi}_k^{(i)}$ từ $(\hat{\mathbf x}_k^-,P_k^-)$ để cập nhật. Cách này đưa cả độ bất định của $Q_{k-1}$ vào tập điểm dùng cho phép đo. Đặt $\boldsymbol\zeta_k^{(i)}=\mathcal H_k(\widetilde{\boldsymbol\chi}_k^{(i)})$, ta có
+\begin{align}
+ \hat{\mathbf z}_k&=\sum_iW_i^{(m)}\boldsymbol\zeta_k^{(i)},\label{eq:ukf-measurement-mean}\\
+ S_k&=\sum_iW_i^{(c)}\boldsymbol\epsilon_k^{(i)}\boldsymbol\epsilon_k^{(i)\mathsf T}+R_k,\qquad
+ \boldsymbol\epsilon_k^{(i)}=\boldsymbol\zeta_k^{(i)}-\hat{\mathbf z}_k,\label{eq:ukf-measurement-cov}\\
+ P_{xz,k}&=\sum_iW_i^{(c)}\boldsymbol\delta_k^{(i)}\boldsymbol\epsilon_k^{(i)\mathsf T},\qquad
+ \boldsymbol\delta_k^{(i)}=\widetilde{\boldsymbol\chi}_k^{(i)}-\hat{\mathbf x}_k^-.
+ \label{eq:ukf-cross-cov}
+\end{align}
+Hiệu góc trong $\boldsymbol\delta_k^{(i)}$ tiếp tục dùng phép chuẩn hóa. Bước hiệu chỉnh được tính bởi
+\begin{equation}
+ K_k=P_{xz,k}S_k^{-1},\quad
+ \hat{\mathbf x}_k^+=\hat{\mathbf x}_k^-+K_k(\mathbf z_k-\hat{\mathbf z}_k),\quad
+ P_k^+=P_k^--K_kS_kK_k^{\mathsf T}.
+ \label{eq:ukf-update}
+\end{equation}
+Khi hàm đo tuyến tính và các moment tiên nghiệm được biểu diễn nhất quán, phép cập nhật thu về dạng cập nhật Kalman tương ứng. Vì vậy, với CTRV và phép đo hộp của đề tài, khác biệt quan trọng giữa EKF và UKF nằm ở cách lan truyền qua hàm chuyển tiếp phi tuyến.
+UKF tránh việc tính Jacobian của hàm chuyển tiếp nhưng cần đánh giá hàm trên nhiều điểm đại diện và thực hiện các phép toán ma trận. UKF vẫn chỉ xấp xỉ trung bình và hiệp phương sai sau biến đổi phi tuyến, nên mức chính xác so với EKF phụ thuộc vào từng bài toán. Chi phí và chất lượng phải được đánh giá trên chính mô hình, điều kiện quan sát và cách triển khai được sử dụng.

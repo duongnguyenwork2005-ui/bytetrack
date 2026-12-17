@@ -1,0 +1,52 @@
+\section{Kiến trúc hệ thống YOLO--ByteTrack}
+
+Hệ thống nhận đầu vào là chuỗi khung hình từ một camera và trả về, cho mỗi khung, danh sách các phương tiện đang được theo dõi, mỗi phương tiện gồm hộp bao, lớp và một ID không đổi theo thời gian. Hệ thống gồm hai khối nối tiếp: bộ phát hiện YOLO tìm phương tiện trong từng khung độc lập, còn bộ theo dõi ByteTrack nối các phát hiện qua các khung để giữ danh tính. Hình~\ref{fig:system-blocks} trình bày sơ đồ khối của hệ thống.
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+  block/.style={draw,rounded corners=1pt,align=center,text width=48mm,minimum height=9mm,inner sep=2mm,font=\footnotesize},
+  trackblock/.style={block,text width=58mm},
+  flow/.style={-{Latex[length=2mm]},semithick},
+  replay/.style={flow,dashed}]
+  \draw[gray] (53,6) rectangle (123,-65);
+  \node[anchor=west,font=\footnotesize\bfseries] at (56,2) {ByteTrack};
+  \node[block] (frames) at (0,15) {Chuỗi khung hình};
+  \node[block] (prepare) at (0,-1) {Đọc ảnh và tiền xử lý};
+  \node[block] (yolo) at (0,-17) {Bộ phát hiện YOLO};
+  \node[block] (detections) at (0,-35) {Hậu xử lý, ánh xạ lớp\\Hộp, điểm tin cậy, lớp};
+  \node[block] (cache) at (0,-68) {Cache phát hiện\\Lưu theo khung để phát lại};
+  \node[trackblock] (previous) at (88,15) {Trạng thái quỹ đạo bước trước};
+  \node[trackblock] (predict) at (88,-13) {Dự đoán trạng thái\\KF / EKF / UKF / PF};
+  \node[trackblock] (associate) at (88,-35) {Liên kết phát hiện với quỹ đạo};
+  \node[trackblock] (correct) at (88,-57) {Hiệu chỉnh trạng thái\\Quản lý quỹ đạo và ID};
+  \node[trackblock] (output) at (88,-84) {Kết quả theo dõi\\Khung hình, hộp, ID, lớp};
+  \draw[flow] (frames) -- (prepare);
+  \draw[flow] (prepare) -- (yolo);
+  \draw[flow] (yolo) -- (detections);
+  \draw[flow] (previous) -- (predict);
+  \draw[flow] (predict) -- (associate);
+  \draw[flow] (detections.east) -- (associate.west);
+  \draw[flow] (associate) -- (correct);
+  \draw[flow] (correct) -- (output);
+  \draw[replay] (detections) -- node[left,font=\scriptsize] {Lưu} (cache);
+  \draw[replay] (cache.east) -- (43,-68) -- (43,-35) -- (associate.west);
+  \node[font=\footnotesize,align=center] at (43,-99)
+    {Đường liền: chạy đầy đủ; nét đứt: lưu và phát lại kết quả phát hiện.};
+\end{tikzpicture}
+\captionof{figure}{Sơ đồ khối hệ thống YOLO--ByteTrack và đường phát lại dùng để đối chiếu bộ lọc.}\label{fig:system-blocks}
+\end{minipage}\par\smallskip
+
+Với mỗi khung hình, hệ thống xử lý theo các bước sau:
+\begin{enumerate}
+  \item \textbf{Tiền xử lý:} khung hình được đổi kích thước về kích thước đầu vào của mạng và chuẩn hóa giá trị điểm ảnh.
+  \item \textbf{Phát hiện:} bộ phát hiện YOLO trả về các hộp bao kèm điểm tin cậy và một trong năm lớp car, truck, bus, motorcycle, bicycle. Sau bước loại bỏ hộp trùng (NMS), chỉ các hộp có điểm tin cậy trên 0,10 được chuyển sang bộ theo dõi.
+  \item \textbf{Dự đoán:} mỗi quỹ đạo đang có được bộ lọc trạng thái dự đoán vị trí và kích thước hộp ở khung hiện tại. Đây là thành phần duy nhất thay đổi giữa các cấu hình KF, EKF, UKF và PF.
+  \item \textbf{Liên kết:} ByteTrack ghép các hộp dự đoán với các hộp phát hiện theo độ chồng lấp IoU, trước hết với các phát hiện có điểm cao, sau đó với các phát hiện có điểm thấp hơn cho những quỹ đạo còn chưa ghép được (Mục~\ref{sec:bytetrack-theory}).
+  \item \textbf{Hiệu chỉnh và quản lý quỹ đạo:} quỹ đạo được ghép dùng hộp phát hiện để hiệu chỉnh trạng thái; phát hiện không ghép được với quỹ đạo nào có thể tạo quỹ đạo mới với ID mới; quỹ đạo không được ghép chuyển sang trạng thái mất dấu và được giữ thêm một số khung để chờ nối lại trước khi bị xóa.
+  \item \textbf{Đầu ra:} các quỹ đạo đang hoạt động được xuất thành hộp bao, lớp và ID của khung hiện tại.
+\end{enumerate}
+
+Các bộ lọc có biểu diễn trạng thái bên trong khác nhau, nhưng đều nhận cùng một dạng phép đo là hộp phát hiện theo tọa độ tâm, tỷ lệ khung và chiều cao (XYAH) theo~\eqref{eq:measurement-xyah}, và đều trả về một hộp dự đoán để ByteTrack tính IoU. Nhờ giao diện chung này, việc đổi bộ lọc không làm thay đổi bộ phát hiện hay các quy tắc liên kết.
+
+Hệ thống được chạy theo hai cách. Khi triển khai trên Jetson Nano, mỗi khung hình được đưa qua YOLO rồi qua ByteTrack ngay. Khi so sánh các bộ lọc, YOLO chỉ chạy một lần và kết quả phát hiện được lưu lại; KF, EKF, UKF và PF sau đó dùng chung các kết quả đã lưu này. Vì bốn bộ lọc nhận cùng một đầu vào, khác biệt về kết quả theo dõi chỉ đến từ bộ lọc. Cách này được dùng cho mọi phép so sánh bộ lọc ở Chương~\ref{chap:thuc-nghiem}.

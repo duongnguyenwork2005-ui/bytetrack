@@ -1,0 +1,9 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering\small
+\setlength{\tabcolsep}{5pt}
+\captionof{table}{GPU-time trước và sau hợp nhất SiLU.}\label{tab:nano-gpu-profile}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Engine & \shortstack{GPU-time\\trung vị (ms)} & \shortstack{GPU-time\\trung bình (ms)} & \shortstack{Nhóm kích hoạt\\profile (ms)}\\\midrule
+Trước SiLU & 38,05 & 39,06 & 14,98\\
+Sau SiLU & 27,98 & 27,98 & 5,19\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Bốn lượt mỗi engine $384\times640$, thứ tự ABBAABBA, không truyền dữ liệu CPU--GPU trong benchmark. Cột trung vị là trung vị của bốn trung vị theo lượt; cột trung bình lấy trung bình của bốn giá trị trung bình theo lượt. Profile thu trong lượt riêng; cột cuối là trung vị tổng thời gian các lớp kích hoạt. Nguồn: \hyperref[exp:nano-four]{TN10}.\end{minipage}\end{minipage}\par\smallskip

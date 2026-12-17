@@ -1,0 +1,90 @@
+\section{Đánh giá theo tình huống và nhóm phương tiện}
+\subsection{Theo dõi xe đổi hướng trên RoundaboutHD}
+Hình~\ref{fig:roundabout-toan-canh} minh họa toàn cảnh giao thông tại camera 003 của RoundaboutHD.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=.90\textwidth]{hinh/toan-canh-roundabout.pdf}
+\captionof{figure}{Một khung hình từ camera 003 trong RoundaboutHD.}\label{fig:roundabout-toan-canh}
+\end{minipage}\par\smallskip
+
+Bảng~\ref{tab:round-5fps} trình bày kết quả theo dõi trên RoundaboutHD. Các bộ lọc nhận cùng đầu vào phát hiện, dùng cùng quy tắc nhiễu đo và xử lý từ khung đầu của mỗi video. Một khung được giữ lại trong mỗi ba khung gốc; quỹ đạo mất dấu được giữ sáu khung, tương ứng 1,2 giây.
+
+\input{bang/05-round-5fps}
+Hình~\ref{fig:round-5fps} đối chiếu HOTA và IDSW trên RoundaboutHD.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/ket-qua-roundabout-5fps.pdf}
+\captionof{figure}{HOTA và IDSW trên RoundaboutHD.}\label{fig:round-5fps}
+\end{minipage}\par\smallskip
+Trên toàn video, cả ba bộ lọc phi tuyến có HOTA và IDF1 cao hơn KF, đồng thời ít đổi ID và bỏ sót hơn. Phép đối chiếu nhịp gốc và nhóm xe rẽ được báo riêng ở Bảng~\ref{tab:round-native}; kết quả tại một phần ba nhịp gốc không được dùng đại diện cho mọi nhịp ảnh.
+
+Hình~\ref{fig:re-id-duy-tri} minh họa một trường hợp giữ ID khi xe đổi hướng tại camera 003, với xe có mã nhãn 458 trong đoạn đổi hướng $55{,}3^\circ$ trên ảnh. Đường tím nối các vị trí nhãn trong đoạn rẽ; hộp trắng nét đứt là nhãn chuẩn, hộp màu là kết quả theo dõi.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth,height=.54\textheight,keepaspectratio]{hinh/re-giu-id-duy-tri.pdf}
+\captionof{figure}{Ví dụ ở ngưỡng 0,25: KF đổi ID khi xe rẽ, các bộ lọc phi tuyến giữ ID.}\label{fig:re-id-duy-tri}
+\end{minipage}\par\smallskip
+KF chuyển ID 4766 sang 4947; EKF, UKF và PF giữ nguyên ID qua ba khung được trích. Trong 11 khung 8\,479--8\,489, KF đổi ID một lần, các cấu hình còn lại không đổi ID; không cấu hình nào bỏ sót xe. Đây là ví dụ từ lần chạy ngưỡng 0,25, được chọn sau khi xem đầu ra test của \hyperref[exp:dc-kichban]{TN8}; kết quả tổng thể được đánh giá trên toàn video.
+
+\subsection{Theo dõi khi che khuất trên FastTracker và SVMOT}
+Hình~\ref{fig:fasttrack-svmot-toan-canh} minh họa cảnh giao thông trong hai tập FastTracker và SVMOT.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/toan-canh-fasttrack-svmot.pdf}
+\captionof{figure}{Khung hình trong FastTracker (trái) và SVMOT (phải).}\label{fig:fasttrack-svmot-toan-canh}
+\end{minipage}\par\smallskip
+
+Kịch bản che khuất được đánh giá trên FastTracker và SVMOT. Kết quả toàn tập mô tả chất lượng theo dõi chung; phần phân tích sự kiện bên dưới xem xét khả năng giữ ID khi xe bị che rồi xuất hiện lại. Bảng~\ref{tab:che-khuat} trình bày kết quả trên FastTracker và SVMOT. Trên FastTracker, các cấu hình nhận cùng hộp phát hiện lớp ô tô; PF giữ nguyên cấu hình đã dùng trên BDD, UA và RoundaboutHD.
+
+\input{bang/05-che-khuat}
+Hình~\ref{fig:fasttrack-svmot-full} so sánh HOTA và IDSW trên từng tập FastTracker và SVMOT.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/ket-qua-fasttrack-svmot.pdf}
+\captionof{figure}{HOTA và IDSW trên FastTracker (hàng trên) và SVMOT (hàng dưới).}\label{fig:fasttrack-svmot-full}
+\end{minipage}\par\smallskip
+Trên FastTracker, HOTA của UKF và PF cao hơn KF lần lượt 0,27 và 0,52 điểm, với khoảng bootstrap dương; chênh lệch 0,32 điểm của EKF còn có khoảng chứa không. Trên SVMOT, cả ba bộ lọc phi tuyến cao hơn KF 0,93--1,34 điểm với khoảng dương. IDSW của bốn cấu hình nằm trong khoảng 239,67--261, nên mức tăng HOTA không đồng nghĩa mọi bộ lọc đều giảm đổi ID.
+
+Kết quả toàn tập chưa cho biết bộ lọc có giữ được ID của một xe sau khi xe đó bị che hay không. Vì vậy, khóa luận xét thêm các sự kiện che khuất: một xe lớn hơn đi qua che mất đối tượng, hoặc đối tượng đi qua sau một vật lớn đứng yên, rồi xuất hiện lại (Hình~\ref{fig:minh-hoa-che}). Một sự kiện được tính là giữ đúng ID nếu đối tượng mang cùng ID ở thời điểm trước khi bị che và sau khi xuất hiện lại. Trên FastTracker, các sự kiện được xác định bằng kiểm tra ảnh: 82 lần ô tô bị xe buýt hoặc xe tải che và 48 lần ô tô đi qua sau vật đứng yên. 
+
+Với vật cản di động trên FastTracker, ứng viên được tìm từ nhãn: ô tô cao ít nhất 10 pixel, đáy hộp vật che thấp hơn đáy hộp ô tô trên 4 pixel, phần ô tô bị phủ ít nhất 45\% trong 6--120 khung và đạt đỉnh ít nhất 65\%. Hai mốc đánh giá cách đầu và cuối khoảng phủ 10 khung, đều có nhãn của ô tô. Nhóm vật cản đứng yên dùng hai vùng cột trong cảnh \texttt{task\_day\_left\_turn}, có tọa độ góc trái trên và phải dưới lần lượt là $(888,215)$--$(914,470)$ và $(1637,254)$--$(1805,479)$ pixel. Ô tô cao ít nhất 10 pixel, giao ít nhất 20\% diện tích hộp với vùng cột trong 3--180 khung, đi xuyên qua vùng theo chiều ngang; ở hai mốc cách khoảng giao 10 khung, tỷ lệ giao dưới 15\%. Ứng viên được kiểm bằng ảnh trước, trong và sau che để xác nhận đúng vật cản và cùng xe xuất hiện lại. Hồ sơ quy định duyệt ảnh trước khi chấm từng sự kiện; các tập đã được dùng trong phát triển nên phân tích này vẫn mang tính thăm dò.
+
+Trên SVMOT, sự kiện được trích tự động từ nhãn tỷ lệ nhìn thấy: đoạn xe thấy không quá 25\% hoặc mất nhãn kéo dài ít nhất 3 khung; mốc trước và sau là khung gần đoạn che nhất có tỷ lệ nhìn thấy ít nhất 75\%, mỗi phía tìm trong phạm vi 30 khung. Quy tắc này cho 90 sự kiện ở cả chín chuỗi; trong 12 sự kiện chọn ngẫu nhiên để kiểm bằng ảnh, 11 sự kiện là xe bị xe khác đi qua che, sự kiện còn lại là xe nhỏ ở xa nên không xác định được.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/minh-hoa-che-khuat.pdf}
+\captionof{figure}{Ví dụ sự kiện che khuất. (a) FastTracker: một xe buýt đi qua che lần lượt bốn ô tô đang chờ; hộp nét đứt là vị trí nhãn của các xe đang bị che. (b) SVMOT: một xe buýt đi qua che ô tô trong hộp đỏ.}\label{fig:minh-hoa-che}
+\end{minipage}\par\smallskip
+Bảng~\ref{tab:su-kien-che} giữ cố định 111 sự kiện đủ điều kiện từ lần chạy ngưỡng $0{,}25$, gồm 51 sự kiện FastTracker và 60 sự kiện SVMOT. Khi chuyển sang hai bước, một sự kiện thiếu đầu mút vẫn được giữ trong mẫu và tính là không giữ đúng ID.
+\input{bang/05-su-kien-che}
+Trên 111 sự kiện, EKF, UKF và PF giữ đúng ID ở 39; 41 và 41,67 sự kiện, so với 31 của KF. Chênh lệch tương ứng là 8; 10 và 10,67 sự kiện; khoảng bootstrap ghép cặp theo video là $[1;17]$, $[2;21]$ và $[3{,}67;19{,}67]$. Nhóm vật cản đứng yên vẫn không có sự kiện nào giữ đúng ID.
+Kiểm định McNemar hai phía sau hiệu chỉnh Holm cho p bằng 0,039 với EKF, 0,013 với UKF và 0,005--0,006 với ba seed PF. Các sự kiện có thể cùng thuộc một video, nên phân tích này vẫn mang tính thăm dò. Việc bật hai bước không làm số sự kiện giữ ID tăng ở mọi bộ lọc: KF giảm từ 36 xuống 31 và EKF từ 41 xuống 39 so với lần chạy ngưỡng $0{,}25$.
+
+\par\newpage
+\subsection{Theo dõi xe máy trên HELMET}
+Hình~\ref{fig:helmet-toan-canh} minh họa một khung hình trong tập test HELMET.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=.85\textwidth]{hinh/toan-canh-helmet.pdf}
+\captionof{figure}{Cảnh giao thông trong tập HELMET.}\label{fig:helmet-toan-canh}
+\end{minipage}\par\smallskip
+
+Đánh giá xe máy được thực hiện trên toàn bộ test HELMET, với cùng bộ phát hiện YOLOv8n mixed5 và ngưỡng điểm tin cậy trên 0,10 như các tập khác. Bảng~\ref{tab:helmet} trình bày kết quả theo dõi của bốn bộ lọc.
+
+\input{bang/05-helmet}
+Trên HELMET, EKF và PF có HOTA cao hơn KF lần lượt 0,35 và 0,30 điểm, với khoảng bootstrap dương; khoảng chênh lệch của UKF chứa không. Cả ba có IDF1 cao hơn, ít đổi ID và bỏ sót hơn KF.
+
+Hình~\ref{fig:helmet-full} thể hiện HOTA và IDSW trên toàn test HELMET.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/ket-qua-helmet-toan-tap.pdf}
+\captionof{figure}{HOTA và IDSW trên test HELMET.}\label{fig:helmet-full}
+\end{minipage}\par\smallskip
+
+HOTA của bốn cấu hình gần nhau, còn chênh lệch IDSW thể hiện rõ hơn trên biểu đồ. Tuy vậy, FN trong Bảng~\ref{tab:helmet} vẫn chiếm hơn một nửa số hộp nhãn chuẩn. Kết quả cho thấy giảm đổi ID trong các quỹ đạo đã theo dõi được, trong khi nhiều xe vẫn bị bỏ sót.
+
+
+Hình~\ref{fig:helmet-demo} minh họa kết quả theo dõi cùng một xe máy ở ba khung của clip \texttt{Mandalay\_2\_173}. Hộp trắng nét đứt là nhãn chuẩn; hộp màu và ID là đầu ra của từng cấu hình.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth,height=.64\textheight,keepaspectratio]{hinh/minh-hoa-helmet.pdf}
+\captionof{figure}{Ví dụ HELMET ở ngưỡng 0,25, tại các khung 3, 6 và 9. PF hiển thị seed 0.}\label{fig:helmet-demo}
+\end{minipage}\par\smallskip
+KF lần lượt gán ID 2, 3 rồi 4 cho xe máy này; EKF, UKF và PF giữ ID 2 qua cả ba khung. Kết quả giữ ID cũng trùng với hai seed PF còn lại. Đây là ví dụ từ lần chạy ngưỡng 0,25, được chọn sau khi xem đầu ra test, còn kết quả toàn tập được trình bày trong Bảng~\ref{tab:helmet}.
+
+Phân tích bổ sung trên 54\,529 hộp nhãn HELMET dùng ghép một--một theo IoU ít nhất 0,5 trong từng khung. Ở ngưỡng điểm phát hiện trên 0,25, có 31\,925 hộp nhãn được ghép với detection, trong đó 24\,776 hộp cũng được ghép với đầu ra KF, tương ứng 77,61\%. Khi hạ ngưỡng detection xuống 0,10, hai số tương ứng là 37\,338 và 24\,824, tương ứng 66,48\%. Số hộp có detection ghép nhưng không được KF ghép là 7\,149 và 12\,514. Đây là phép kiểm tra độ phủ, khác với AP; cách gán ở hai bước có thể chọn các hộp khác nhau, nên chưa quy toàn bộ chênh lệch cho bước tạo quỹ đạo.
+
+Bảng~\ref{tab:helmet-trace} phân nhóm các trường hợp có phát hiện ghép với nhãn nhưng chưa có đầu ra KF ghép đúng, bằng cách ghi lại các bước tạo, cập nhật và gộp quỹ đạo. Đầu ra tracking trên cả 182 clip được đối chiếu khớp với lần chạy ngưỡng 0,25 dùng cho đối chứng.
+\input{bang/05-helmet-trace}
+Trong 12\,514 trường hợp ở ngưỡng phát hiện trên 0,10, có 5\,804 hộp bị tiền lọc loại và 6\,107 hộp đã tạo quỹ đạo nhưng còn chờ xác nhận. Hai nhóm này chiếm phần lớn chênh lệch giữa phát hiện và đầu ra KF. Với các hộp điểm trên 0,25, nhóm chờ xác nhận chiếm 6\,476 trong 7\,149 trường hợp. Đây là trạng thái ghi nhận trong lần chạy gốc; tác động khi thay ngưỡng được đánh giá bằng các đối chứng ở Bảng~\ref{tab:helmet-birth}.

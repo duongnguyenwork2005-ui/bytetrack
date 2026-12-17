@@ -1,0 +1,20 @@
+\section{So sánh các cấu hình theo dõi trên BDD100K và UA-DETRAC}
+Bảng~\ref{tab:full-common} trình bày SORT, ByteTrack--KF với nhiễu cố định và bốn cấu hình ByteTrack dùng $R(c)$. Phép so bộ lọc dùng chung điểm tiền lọc trên $0{,}10$ và hai bước liên kết. SORT và KF $R_0$ giữ ngưỡng $0{,}25$ của đối chứng ban đầu; so sánh hai bộ theo dõi bao gồm khác biệt về liên kết, thời gian giữ quỹ đạo và nhiễu đo.
+\input{bang/05-full-common}
+Trên BDD, EKF và PF có HOTA cao hơn KF lần lượt 0,18 và 0,12 điểm, với khoảng bootstrap dương. UKF thấp hơn KF 0,04 điểm nhưng khoảng chênh lệch chứa không. Trên UA, EKF và UKF cao hơn KF 0,29 và 0,33 điểm, với khoảng dương; khoảng chênh lệch của PF chứa không. Chi tiết được trình bày trong Bảng~\ref{tab:bootstrap-quality}.
+
+Hình~\ref{fig:full-common} đối chiếu HOTA của các cấu hình.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/ket-qua-full-common-sort.pdf}
+\captionof{figure}{HOTA của SORT và các cấu hình ByteTrack trên BDD test200 và UA test40.}\label{fig:full-common}
+\end{minipage}\par\smallskip
+Hình~\ref{fig:full-common-idsw} đối chiếu số lần đổi ID trên hai tập.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\includegraphics[width=\textwidth]{hinh/ket-qua-full-common-idsw-sort.pdf}
+\captionof{figure}{IDSW của SORT và các cấu hình ByteTrack trên BDD test200 và UA test40.}\label{fig:full-common-idsw}
+\end{minipage}\par\smallskip
+Trên BDD, EKF, UKF và PF ít đổi ID hơn KF lần lượt 530; 337 và 806,33 lần, đồng thời có FN cao hơn. Trên UA, IDSW của bốn cấu hình nằm trong khoảng 1\,977--2\,011,67; PF có HOTA cao hơn KF ở điểm quan sát nhưng đổi ID nhiều hơn. Vì vậy, thay đổi HOTA được đọc cùng IDF1, FN và FP.
+
+Ở ngưỡng $0{,}25$, HOTA tăng từ 41,76\% của SORT lên 44,67\% của ByteTrack--KF $R_0$ và 48,08\% của KF dùng $R(c)$ trên BDD; trên UA, ba mốc tương ứng là 59,44\%, 61,31\% và 62,42\%. Cả cách liên kết/quản lý quỹ đạo và nhiễu đo đều góp phần vào khoảng cách này. Lần chạy hai bước cho KF 48,29\% trên BDD và 62,11\% trên UA; thay ngưỡng không cải thiện đồng đều mọi tập.
+
+Độ biến thiên qua ba seed của PF được tổng hợp trong Bảng~\ref{tab:pf-seeds}. Các điểm quan sát và thứ hạng được xem xét cùng khoảng tin cậy thay vì dùng riêng thứ hạng để kết luận về bộ lọc.

@@ -17,6 +17,7 @@ def main():
     p.add_argument('--fps',type=float,help='Required for an image directory')
     p.add_argument('--device',default='auto',help='auto, cpu or CUDA device index')
     p.add_argument('--classes',nargs='+',type=int,help='Raw class IDs; default infers vehicle IDs from checkpoint names')
+    p.add_argument('--conf-min',type=float,choices=[0.10,0.25],default=0.25,help='Detection prefilter; 0.10 enables the low-score association stage')
     p.add_argument('--seed',type=int,default=0)
     p.add_argument('--output',help='Output directory (default: a new outputs/run_TIMESTAMP folder)')
     p.add_argument('--no-show',action='store_true')
@@ -57,7 +58,7 @@ def main():
     if output.exists():p.error('Output already exists; choose a new directory')
     device=('0' if torch.cuda.is_available() else 'cpu') if a.device=='auto' else a.device
     sys.argv=['track_video_file.py','--source',str(source),'--model',str(weights),'--tracker-yaml',str(ROOT/'configs'/(a.filter+'.yaml')),
-        '--device',device,'--conf-min','0.25','--det-conf','0.05','--max-det','300','--track-buffer-sec','1.2',
+        '--device',device,'--conf-min',str(a.conf_min),'--det-conf','0.05','--max-det','300','--track-buffer-sec','1.2',
         '--elapsed-mode','steps','--seed',str(a.seed),'--out',str(output),'--save-video','--classes',*[str(c) for c in a.classes]]
     if a.frames:sys.argv+=['--max-frames',str(a.frames)]
     if a.fps:sys.argv+=['--fps',str(a.fps)]
