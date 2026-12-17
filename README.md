@@ -17,7 +17,7 @@ Hệ thống dùng YOLO phát hiện phương tiện, ByteTrack duy trì ID và 
 | Cài và chạy trên Windows/Linux | [Hướng dẫn từng bước](docs/CAI_DAT.md) |
 | Tải trọn bộ bản công bố | [Bản phát hành v1.0-thesis-2026](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) |
 
-**Chạy bằng Colab:** mở link → đăng nhập Google → bấm ▶ từng ô từ trên xuống → chọn video của bạn → chọn KF/EKF/UKF/PF → chạy → xem và tải kết quả. GPU là tùy chọn; có thể dùng CPU. Ô cài đặt tự tải mã và thư viện; không cần Conda, Git hay C++ trên máy cá nhân. [Hướng dẫn Colab có hình dung từng bước](docs/COLAB.md).
+**Chạy bằng Colab:** mở link → đăng nhập Google → bấm ▶ từng ô từ trên xuống → dùng video mẫu hoặc chọn video của bạn → chọn KF/EKF/UKF/PF → chạy → xem và tải kết quả. GPU là tùy chọn; có thể dùng CPU. Ô cài đặt tự tải mã và thư viện; không cần Conda, Git hay C++ trên máy cá nhân. [Hướng dẫn Colab từng bước](docs/COLAB.md).
 
 ## Chạy trên máy cá nhân
 
