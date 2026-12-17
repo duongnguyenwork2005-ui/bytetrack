@@ -7,3 +7,5 @@ Quyển khóa luận, slide và hình trong quyển được công bố để đ
 Checkpoint mixed5 được dẫn xuất từ YOLOv8n/Ultralytics và huấn luyện bằng các nguồn dữ liệu được mô tả trong quyển. Việc dùng hoặc phân phối tiếp cần tuân thủ giấy phép upstream và điều kiện các bộ dữ liệu; việc có thể tải checkpoint không cấp thêm quyền đối với ảnh/video/nhãn nguồn. Không gán một giấy phép permissive mới cho checkpoint.
 
 Snapshot research-source.zip giữ các thông báo nguồn có sẵn. Các script nghiên cứu của tác giả dùng AGPL-3.0-only theo bản công bố này; phần bên thứ ba có thông báo riêng được giữ nguyên. Danh sách tệp và SHA256 nằm trong SOURCE_MANIFEST.json.
+
+Video mẫu `car-detection.mp4` được notebook tải trực tiếp từ [intel-iot-devkit/sample-videos](https://github.com/intel-iot-devkit/sample-videos) tại commit `57978890822836f2b4743852f04f62fc511757e4`, theo giấy phép [CC BY 4.0](https://github.com/intel-iot-devkit/sample-videos/blob/master/LICENSE). Không đưa video gốc vào Git. Video đầu ra được thêm hộp/ID/quỹ đạo và đi kèm thông tin ghi nhận nguồn trong ZIP.
