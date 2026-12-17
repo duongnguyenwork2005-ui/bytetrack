@@ -1,0 +1,60 @@
+\section{Tổng quan hệ thống theo dõi đa đối tượng}\label{sec:mot-overview}
+\subsection{Bài toán theo dõi đa đối tượng}
+Theo dõi đa đối tượng xác định vị trí và duy trì mã định danh của nhiều đối tượng trong một chuỗi ảnh. Đầu ra ở mỗi khung gồm các hộp giới hạn kèm ID; chuỗi hộp mang cùng ID tạo thành quỹ đạo của một đối tượng. Hình~\ref{fig:tracking-overview-example} minh họa ba thành phần này trên một kết quả theo dõi đã lưu; đường màu là lịch sử tâm hộp trên ảnh. Khi các đối tượng đi sát nhau, đổi hướng hoặc bị che khuất, hệ thống cần liên kết được quan sát mới với đúng quỹ đạo đã có.
+Bộ theo dõi trực tuyến xử lý khung hiện tại dựa trên thông tin đã nhận đến thời điểm đó. Phương pháp xử lý cả một đoạn video có thể sử dụng thêm các khung xuất hiện sau để giải quyết liên kết. Khác biệt này ảnh hưởng đến lượng thông tin sẵn có và thời điểm hệ thống trả kết quả \cite{sort}.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\providecommand\sohieu[1]{\tikz[baseline=(c.base)]\node[circle,fill=blue!55!black,draw=white,text=white,font=\bfseries\scriptsize,inner sep=0pt,minimum size=4.4mm](c){#1};}
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[width=0.84\textwidth]{hinh/minh-hoa-quy-dao-thuc.pdf}};
+\begin{scope}[x={(img.south east)},y={(img.north west)},
+  so/.style={circle,fill=blue!55!black,draw=white,line width=0.8pt,text=white,font=\bfseries\small,inner sep=0pt,minimum size=6mm},
+  chi/.style={-{Latex[length=1.8mm]},white,line width=1.3pt}]
+% Vi tri chu thich lay theo slide bao ve (toa do chuan hoa tren anh).
+\draw[white,line width=1.3pt,dash pattern=on 3pt off 2pt] (0.4933,0.3176) rectangle (0.6507,0.4444);
+\node[so] at (0.5371,0.2608) {1};
+\draw[chi] (0.4852,0.4788) -- (0.4994,0.4557);
+\node[so] at (0.4627,0.4936) {2};
+\draw[chi] (0.3864,0.3966) -- (0.3971,0.4324);
+\node[so] at (0.3853,0.3629) {3};
+\end{scope}
+\end{tikzpicture}\\[1.5mm]
+{\small\begin{tabular}{@{}p{0.27\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
+\raggedright\sohieu{1}~\textbf{Hộp}: vị trí xe ở khung hiện tại &
+\raggedright\sohieu{2}~\textbf{ID}: mã danh tính của xe &
+\raggedright\sohieu{3}~\textbf{Quỹ đạo}: tâm hộp cùng ID trong tối đa 180 khung gần nhất
+\end{tabular}}
+\captionof{figure}{Ví dụ đầu ra ByteTrack--KF trên FastTracker \cite{fasttrack}: hộp, ID và quỹ đạo của các xe tại một khung hình.}\label{fig:tracking-overview-example}
+\end{minipage}\par\smallskip
+
+\subsection{Hệ thống theo dõi dựa trên phát hiện}
+Trong hướng theo dõi dựa trên phát hiện (tracking-by-detection), bộ phát hiện xác định hộp, lớp và điểm tin cậy ở từng khung. Bộ theo dõi sử dụng các quan sát này cùng lịch sử quỹ đạo để dự đoán chuyển động, liên kết dữ liệu và cập nhật trạng thái. SORT là một ví dụ kết hợp bộ phát hiện, ước lượng chuyển động và phép gán trong một hệ thống trực tuyến \cite{sort}.
+Hình~\ref{fig:mot-general} mô tả các khối và hướng truyền thông tin của hệ thống tổng quát.
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+flow/.style={-{Latex[length=2mm]},semithick},
+module/.style={draw,align=center,minimum width=23mm,minimum height=15mm,font=\footnotesize}]
+% Icons show the data entering and leaving the two processing modules.
+\foreach \dx/\dy in {-3/3,-1.5/1.5,0/0}{
+  \draw[fill=white] (\dx,\dy) rectangle ++(17,18);
+  \draw[gray!65] (\dx+2,\dy+3)--(\dx+7,\dy+9)--(\dx+10,\dy+6)--(\dx+15,\dy+11);
+}
+\node[module] (det) at (39,9) {Bộ phát hiện};
+\foreach \dx/\dy in {-2/2,0/0}{\draw[fill=white] (61+\dx,\dy) rectangle ++(18,18);}
+\draw[blue!75!black,semithick] (63,3) rectangle (68,12);
+\draw[red!75!black,semithick] (71,9) rectangle (77,15);
+\draw[green!50!black,semithick] (71,2) rectangle (76,7);
+\node[module] (track) at (101,9) {Bộ theo dõi};
+\draw (123,0) rectangle (144,18);
+\draw[flow,blue!75!black] (125,2) .. controls (140,4) and (124,11) .. (133,16);
+\draw[flow,red!75!black] (127,3) .. controls (142,3) and (131,10) .. (141,14);
+\draw[flow,green!50!black] (126,2) .. controls (131,2) and (135,5) .. (142,6);
+\draw[flow] (17,9)--(det.west);\draw[flow] (det.east)--(59,9);
+\draw[flow] (79,9)--(track.west);\draw[flow] (track.east)--(123,9);
+\node[align=center,font=\footnotesize] at (8,-7) {Chuỗi khung hình};
+\node[align=center,font=\footnotesize] at (70,-7) {Hộp, lớp\\Điểm tin cậy};
+\node[align=center,font=\footnotesize] at (133,-7) {Quỹ đạo và ID};
+\end{tikzpicture}
+\captionof{figure}{Nguyên lý theo dõi đa đối tượng dựa trên phát hiện.}\label{fig:mot-general}
+\end{minipage}\par\smallskip
+Bộ phát hiện cung cấp hộp và thông tin lớp cho từng ảnh. Bộ theo dõi kết hợp các quan sát với trạng thái từ bước trước để dự đoán, liên kết và quản lý quỹ đạo; màu trong hình chỉ giúp phân biệt các đối tượng minh họa.
+Chất lượng theo dõi phụ thuộc cả khả năng tìm đủ đối tượng của bộ phát hiện và khả năng nối đúng các quan sát qua thời gian. Phát hiện thiếu làm giảm thông tin cập nhật; phát hiện sai hoặc liên kết nhầm có thể tạo quỹ đạo thừa hay làm đổi ID. Vì vậy, đánh giá hệ thống cần xem xét cả chất lượng phát hiện, danh tính và chi phí xử lý \cite{sort,hota}.

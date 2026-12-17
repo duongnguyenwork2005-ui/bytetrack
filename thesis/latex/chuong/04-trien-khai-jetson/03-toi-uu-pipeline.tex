@@ -1,0 +1,82 @@
+\section{Tối ưu quá trình xử lý}
+Mỗi khung hình đi qua đọc/giải mã JPEG, tiền xử lý, truyền dữ liệu, suy luận, hậu xử lý và cập nhật bộ theo dõi. Giải mã JPEG chạy trên CPU, YOLO chủ yếu chạy trên GPU, còn NMS và bộ lọc chạy trên CPU. Thời gian mỗi khung được tách theo công đoạn để biết công đoạn nào chiếm nhiều thời gian nhất trước khi chọn cách tối ưu.
+Khi chạy tuần tự, thời gian xử lý một khung gần bằng tổng thời gian các công đoạn của khung đó. Khi các công đoạn chạy chồng lấp, thời gian hoàn thành còn phụ thuộc bước nào phải chờ dữ liệu và thời gian trong hàng đợi. Vì vậy, FPS được đo trực tiếp trên toàn hệ thống.
+
+Các kỹ thuật đã thử gồm tiền xử lý trên GPU, tối ưu hậu xử lý và giải mã ảnh, và hợp nhất SiLU.
+
+\subsection{Định dạng đầu vào và tiền xử lý ảnh}
+Đầu vào chữ nhật giúp giảm phần tính toán trên nền đệm so với tensor vuông khi ảnh nguồn có tỷ lệ ngang. Chẳng hạn, ảnh $960\times540$ được thu theo cùng tỷ lệ thành $640\times360$. Với tensor $640\times384$, cần thêm tổng 24 hàng đệm; với $640\times640$, tổng đệm là 280 hàng.
+Diện tích tensor giảm từ $640\times640$ xuống $640\times384$ là 40\%; mức tăng FPS không tỷ lệ với mức giảm này vì một phần phép toán, việc truyền dữ liệu và các chi phí cố định không phụ thuộc diện tích. Engine được dựng lại cho hình dạng mới và độ chính xác được đánh giá lại.
+
+Đường tiền xử lý đổi thứ tự kênh màu từ xanh lam–xanh lục–đỏ (BGR) sang đỏ–xanh lục–xanh lam (RGB), chuyển bố trí tensor từ cao–rộng–kênh (HWC) sang kênh–cao–rộng (CHW), rồi chuẩn hóa giá trị pixel. Với pixel 8 bit, 256 giá trị $j/255$ được tính sẵn thành bảng tra. Trong nhánh CUDA, các bước đổi kích thước ảnh (resize), đệm, đổi thứ tự kênh, đổi bố trí dữ liệu (layout) và chuẩn hóa bằng bảng tra LUT được gộp vào một hàm chạy trên GPU (kernel). Quy tắc nội suy 8-bit được giữ như cấu hình tham chiếu.
+
+Tính tương đương được kiểm theo thứ tự: tensor, đầu ra mạng, kết quả phát hiện và theo dõi, nhằm nhận biết thay đổi ảnh đầu vào làm lệch hộp hoặc điểm dự đoán. Phép kiểm tra tiền xử lý CUDA được ghi tại \hyperref[exp:r162]{TN3} với YOLO11n mixed5; trong phép đo với YOLOv8n mixed5, tiền xử lý CUDA thuộc mốc M1 (Mục~\ref{sec:ket-qua-nano}). Khi tiền xử lý chạy trên GPU, thời gian của bước này được tính chung vào thời gian suy luận, nên thời gian tiền xử lý đo trên CPU gần bằng không dù bước này vẫn tốn thời gian trên GPU.
+
+\subsection{Tối ưu hậu xử lý và giải mã ảnh}
+Lọc sớm giảm số dự đoán trước hậu xử lý tốn kém, nhưng vẫn giữ các hộp điểm thấp mà ByteTrack dùng ở bước ghép thứ hai. Đầu ra của các tối ưu hậu xử lý được đối chiếu với cấu hình cùng checkpoint trước khi đo tốc độ.
+NMS ma trận tính IoU theo mảng để giảm vòng lặp, giữ thứ tự, cách xử lý điểm bằng nhau và quy tắc loại hộp. Mức tăng tốc phụ thuộc số hộp dự đoán trong khung.
+Giải mã gối đầu dùng bộ đệm giới hạn: CPU chuẩn bị khung kế tiếp trong lúc GPU suy luận khung hiện tại. Hình~\ref{fig:decode-overlap} minh họa thứ tự công việc và phần có thể chồng lấp.
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+  block/.style={draw,minimum height=9mm,text width=26mm,align=center,inner sep=1mm,font=\scriptsize},
+  flow/.style={-{Latex[length=2mm]},semithick}]
+  \node[anchor=west,font=\footnotesize\bfseries] at (0,11) {Tuần tự};
+  \node[block,fill=gray!15] (da) at (16,0) {CPU: giải mã\\khung hiện tại};
+  \node[block] (ga) at (52,0) {GPU: suy luận\\khung hiện tại};
+  \node[block,fill=gray!15] (db) at (88,0) {CPU: giải mã\\khung kế tiếp};
+  \node[block] (gb) at (124,0) {GPU: suy luận\\khung kế tiếp};
+  \draw[flow] (da) -- (ga);
+  \draw[flow] (ga) -- (db);
+  \draw[flow] (db) -- (gb);
+  \node[anchor=west,font=\footnotesize\bfseries] at (0,-18) {Giải mã gối đầu};
+  \node[block,fill=gray!15] (dc) at (16,-29) {CPU: giải mã\\khung hiện tại};
+  \node[block,fill=gray!15] (dd) at (62,-29) {CPU: giải mã\\khung kế tiếp};
+  \node[block] (gc) at (62,-44) {GPU: suy luận\\khung hiện tại};
+  \node[block] (gd) at (108,-44) {GPU: suy luận\\khung kế tiếp};
+  \draw[flow] (dc) -- (dd);
+  \draw[flow] (dc.south) -- (16,-44) -- (gc.west);
+  \draw[flow] (gc) -- (gd);
+  \draw[flow] (dd.east) -- (108,-29) -- (gd.north);
+  \draw[dashed,gray] (46,-22) rectangle (78,-51);
+  \node[font=\scriptsize,anchor=west] at (0,-59)
+    {Chiều ngang chỉ thứ tự xử lý.};
+\end{tikzpicture}
+\captionof{figure}{Nguyên lý giải mã gối đầu.}\label{fig:decode-overlap}
+\end{minipage}\par\smallskip
+
+Ở phần dưới, CPU giải mã khung kế tiếp trong lúc GPU suy luận khung hiện tại; đường tuần tự phải chờ mỗi công đoạn hoàn tất.
+
+
+
+\subsection{Hợp nhất SiLU bằng plugin CUDA}
+Hàm SiLU có dạng $y=x\,\sigma(x)$, với $\sigma(x)=1/(1+e^{-x})$ \cite{silu}. Trong đồ thị tính toán của YOLOv8n mixed5, 57 mẫu Sigmoid nhân với chính đầu vào được thay bằng plugin thực hiện một kernel cho mỗi phép kích hoạt. Dữ liệu trọng số lưu trong đồ thị được giữ nguyên từng byte; đầu vào vẫn $384\times640$, năm lớp và ba tỉ lệ. Sigmoid dùng để tính điểm lớp ở đầu ra cuối được giữ nguyên.
+Hai biến thể được cố định trước khi đánh giá là SiLU precise, dùng hàm mũ \texttt{expf}, và SiLU fast, dùng hàm mũ xấp xỉ nhanh \texttt{\_\_expf}; phép đo cuối dùng SiLU precise. Plugin được viết theo giao diện plugin IPluginV2 của TensorRT trên Nano, hỗ trợ các kiểu dữ liệu và bố trí tensor mà engine sử dụng, và xử lý cả trường hợp số kênh có phần đệm hoặc số phần tử lẻ. Hình~\ref{fig:silu-fusion} đối chiếu đồ thị trước và sau hợp nhất.
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+  block/.style={draw,rounded corners=1pt,minimum height=10mm,text width=25mm,align=center,inner sep=1mm,font=\footnotesize},
+  flow/.style={-{Latex[length=2mm]},semithick}]
+  \node[anchor=west,font=\footnotesize\bfseries] at (-14,19) {Trước hợp nhất};
+  \node[block] (input) at (0,0) {Đầu vào};
+  \node[block,fill=gray!10] (sigmoid) at (40,0) {Sigmoid};
+  \node[block,fill=gray!10] (multiply) at (80,0) {Nhân};
+  \node[block] (output) at (120,0) {Đầu ra};
+  \draw[flow] (input) -- (sigmoid);
+  \draw[flow] (sigmoid) -- (multiply);
+  \draw[flow] (multiply) -- (output);
+  \draw[flow] (input.north) -- (0,11) -- (80,11) -- (multiply.north);
+  \node[anchor=west,font=\footnotesize\bfseries] at (-14,-19) {Sau hợp nhất};
+  \node[block] (finput) at (0,-32) {Đầu vào};
+  \node[block,fill=gray!10,text width=46mm] (plugin) at (60,-32) {Plugin CUDA SiLU\\Một kernel kích hoạt};
+  \node[block] (foutput) at (120,-32) {Đầu ra};
+  \draw[flow] (finput) -- (plugin);
+  \draw[flow] (plugin) -- (foutput);
+\end{tikzpicture}
+\captionof{figure}{Đồ thị SiLU trước và sau thay mẫu Sigmoid--nhân bằng plugin CUDA.}\label{fig:silu-fusion}
+\end{minipage}\par\smallskip
+
+Nhánh trên đưa cùng đầu vào tới Sigmoid và phép nhân; nhánh dưới gộp các thao tác trong một kernel kích hoạt. Gộp hai phép tính vào một kernel giảm số lần gọi kernel và số lần đọc ghi bộ nhớ trung gian.
+Kernel đơn lẻ, đồ thị và đầu ra thô (raw) toàn mạng được kiểm riêng. Kernel cho kết quả trùng từng bit nhưng toàn mạng vẫn được kiểm tra, vì khi dựng engine TensorRT có thể đổi bố trí dữ liệu, chọn cách thực thi phép toán (tactic) khác hoặc tạo sai khác do làm tròn FP16. Vì vậy, nghiên cứu dựng lại engine từ cùng đồ thị để làm đối chứng, đo AP trực tiếp qua TensorRT và đánh giá lại chất lượng theo dõi.

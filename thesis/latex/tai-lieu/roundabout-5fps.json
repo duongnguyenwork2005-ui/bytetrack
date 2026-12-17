@@ -1,0 +1,63 @@
+{
+ "dataset": "RoundaboutHD",
+ "fps": 5,
+ "selection": "5 FPS chosen after inspecting the frame-rate survey; posthoc, not independent validation.",
+ "source": "results/six_two_stage_20261214/test_scores.json",
+ "source_sha256": "5141b470b0ae91f476a1cafa2d0a0e43a311b9dd1f91386367f6ba32afd95782",
+ "scores": {
+  "kf": {
+   "HOTA": 0.40313616961379195,
+   "IDF1": 0.5076202444876042,
+   "IDSW": 937,
+   "FN": 35706,
+   "FP": 11797,
+   "turn_GT": 4508,
+   "turn_IDSW": 77,
+   "turn_FN": 1177,
+   "straight_GT": 26133,
+   "straight_IDSW": 335,
+   "straight_FN": 11806
+  },
+  "ekf": {
+   "HOTA": 0.4095891633453197,
+   "IDF1": 0.51792443568424,
+   "IDSW": 810,
+   "FN": 34700,
+   "FP": 11913,
+   "turn_GT": 4508,
+   "turn_IDSW": 85,
+   "turn_FN": 1176,
+   "straight_GT": 26133,
+   "straight_IDSW": 273,
+   "straight_FN": 11282
+  },
+  "ukf": {
+   "HOTA": 0.4099924215923916,
+   "IDF1": 0.5183365953555856,
+   "IDSW": 823,
+   "FN": 34711,
+   "FP": 11838,
+   "turn_GT": 4508,
+   "turn_IDSW": 86,
+   "turn_FN": 1169,
+   "straight_GT": 26133,
+   "straight_IDSW": 281,
+   "straight_FN": 11304
+  },
+  "pf": {
+   "HOTA": 0.4108272567547148,
+   "IDF1": 0.5192328977574129,
+   "IDSW": 803.6666666666666,
+   "FN": 34655.666666666664,
+   "FP": 11872.666666666666,
+   "turn_GT": 4508.0,
+   "turn_IDSW": 83.33333333333333,
+   "turn_FN": 1169.6666666666667,
+   "straight_GT": 26133.0,
+   "straight_IDSW": 270.6666666666667,
+   "straight_FN": 11290.0
+  }
+ },
+ "PF": "Mean of seeds 0,1,2",
+ "note": "Full sequences; turn subset scored with matching history from sequence start."
+}

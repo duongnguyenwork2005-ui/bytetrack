@@ -1,0 +1,31 @@
+\section{Phương pháp nghiên cứu}\label{sec:phuong-phap-chung}\label{sec:data-validity}
+Để đạt được các mục tiêu trên, khóa luận kết hợp khảo sát tài liệu, xây dựng hệ thống và thực nghiệm có đối chứng. Quá trình nghiên cứu gồm ba bước chính:
+\begin{enumerate}
+  \item \textbf{Nghiên cứu lý thuyết:} khảo sát ByteTrack, các mô hình chuyển động và các bộ lọc KF, EKF, UKF, PF; xác định các chỉ số đánh giá phù hợp với bài toán giữ danh tính.
+  \item \textbf{Xây dựng hệ thống:} huấn luyện bộ phát hiện năm lớp dùng chung, tích hợp EKF, UKF và PF vào ByteTrack thay cho KF mà giữ nguyên các quy tắc liên kết, rồi triển khai hệ thống trên Jetson Nano.
+  \item \textbf{Thực nghiệm và đánh giá:} thực hiện theo hai nhánh trong Hình~\ref{fig:khung-nghien-cuu}. Ở nhánh bộ lọc, kết quả phát hiện được lưu một lần rồi phát lại cho cả bốn bộ lọc, nên khác biệt chỉ đến từ phần ước lượng trạng thái. Ở nhánh Nano, mỗi bước tối ưu được đo FPS trên toàn bộ đường xử lý và đo lại chất lượng phát hiện, theo dõi trên cùng dữ liệu.
+\end{enumerate}
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,text width=44mm,minimum height=13mm,font=\small,inner sep=3mm},
+  arrow/.style={-{Latex[length=2mm]},semithick}]
+  \node[box,text width=127mm] (input) {Video phương tiện và nhãn chuẩn\\Kiểm tra lớp, thời gian và phạm vi dữ liệu};
+  \node[box,below left=10mm and 8mm of input.south] (det) {Cố định bộ phát hiện\\Lưu kết quả phát hiện};
+  \node[box,below right=10mm and 8mm of input.south] (nano) {Tối ưu đường xử lý\\trên Jetson Nano};
+  \node[box,below=8mm of det] (filter) {Cùng ByteTrack\\KF đối chứng; EKF, UKF, PF};
+  \node[box,below=8mm of nano] (quality) {Đo FPS\\Đánh giá phát hiện\\và theo dõi};
+  \node[box,below=66mm of input,text width=127mm] (end) {Đánh giá toàn phạm vi và theo kịch bản\\Báo cáo lợi ích, đánh đổi và giới hạn};
+  \draw[arrow] (input.south) -- ++(0,-4mm) -| (det.north);
+  \draw[arrow] (input.south) -- ++(0,-4mm) -| (nano.north);
+  \draw[arrow] (det) -- (filter);
+  \draw[arrow] (nano) -- (quality);
+  \draw[arrow] (filter.south) -- (filter.south |- end.north);
+  \draw[arrow] (quality.south) -- (quality.south |- end.north);
+\end{tikzpicture}
+\captionof{figure}{Khung đánh giá vai trò của bộ lọc và tối ưu triển khai trong khóa luận.}
+\label{fig:khung-nghien-cuu}
+\end{minipage}\par\smallskip
+
+HOTA là chỉ số theo dõi chính; IDF1, IDSW, FN và FP được dùng để giải thích nguồn gốc khác biệt. Tham số được chọn trên dữ liệu phát triển, tách theo video khỏi dữ liệu đánh giá. Tuy vậy, BDD test200 và UA test40 đã được quan sát qua nhiều vòng nghiên cứu, nên kết quả trên hai tập này mang một phần tính chất của dữ liệu phát triển. Thiết lập cụ thể của từng phép đo được trình bày ở Chương~\ref{chap:thuc-nghiem}.

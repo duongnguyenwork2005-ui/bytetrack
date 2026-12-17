@@ -1,0 +1,541 @@
+{
+ "source": "TN23, YOLOv8n mixed5",
+ "source_sha256": "c359ca8f6ed65c48259f2c406b52345a5c3468a5b6e3ffcff1f38e6c64689a47",
+ "modes": {
+  "goc": {
+   "speed": {
+    "clips": 80,
+    "mean_FPS": 22.061011001918608,
+    "median_FPS": 22.32754426291082,
+    "min_FPS": 20.046439868062,
+    "max_FPS": 23.00676608726404,
+    "clips_ge_15": 80,
+    "p90_latency_ms_median": 104.10092049914965,
+    "max_temp_c": 60.5
+   },
+   "ap": {
+    "images": 7190,
+    "mAP50": 0.4799430952122764,
+    "mAP50_95": 0.32423949343915254,
+    "classes": {
+     "car": {
+      "AP50": 0.8495419228363394,
+      "AP50_95": 0.5924325689265664,
+      "GT_boxes": 53204,
+      "detections_c25": 50049,
+      "TP_c25_IoU50": 42011,
+      "precision_c25": 0.8393973905572539,
+      "recall_c25": 0.7896210811217201
+     },
+     "truck": {
+      "AP50": 0.44372178110940497,
+      "AP50_95": 0.32632560330961496,
+      "GT_boxes": 3054,
+      "detections_c25": 1900,
+      "TP_c25_IoU50": 1244,
+      "precision_c25": 0.6547368421052632,
+      "recall_c25": 0.4073346430910282
+     },
+     "bus": {
+      "AP50": 0.5190900995077055,
+      "AP50_95": 0.41108008769367305,
+      "GT_boxes": 1469,
+      "detections_c25": 1070,
+      "TP_c25_IoU50": 734,
+      "precision_c25": 0.685981308411215,
+      "recall_c25": 0.4996596324029952
+     },
+     "motorcycle": {
+      "AP50": 0.38111677277064054,
+      "AP50_95": 0.20066254475741857,
+      "GT_boxes": 226,
+      "detections_c25": 237,
+      "TP_c25_IoU50": 95,
+      "precision_c25": 0.4008438818565401,
+      "recall_c25": 0.42035398230088494
+     },
+     "bicycle": {
+      "AP50": 0.2062448998372915,
+      "AP50_95": 0.09069666250848982,
+      "GT_boxes": 407,
+      "detections_c25": 220,
+      "TP_c25_IoU50": 86,
+      "precision_c25": 0.39090909090909093,
+      "recall_c25": 0.2113022113022113
+     }
+    },
+    "engine": {
+     "onnx": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/v8n5050_384x640.onnx",
+     "onnx_sha256": "bf368867d31a4ad7dadb7abaa06c2ca23a9fd2c4b363e1953de799d9ed9fa2f7",
+     "engine": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/v8n5050_384x640.engine",
+     "engine_sha256": "cac6e5ea93400c305c6d3360ccea853fef53b0362ebdee390b7a7ae50f174e48",
+     "hw": [
+      384,
+      640
+     ]
+    },
+    "dataset_sha256": "5729d4e93d9a67caac4cf9c51ef501de3d9e974bc5586d5ec63d43d81ca76bab",
+    "runtime": "actual Nano TensorRT",
+    "AP_definition": "R109 argmax/greedy NMS c001/iou.7/maxdet300 + existing Ultralytics AP/matching",
+    "precision_recall_at_fixed_confidence": 0.25,
+    "Nano_pipeline_FPS_measured": false
+   },
+   "tracking": {
+    "bdd": {
+     "hota": 0.4395933860143747,
+     "deta": 0.38274379686571974,
+     "assa": 0.5198159593672385,
+     "idf1": 0.5326866251486291,
+     "idsw": 1606,
+     "fn": 28036,
+     "fp": 2395
+    },
+    "ua": {
+     "hota": 0.6641387155359818,
+     "deta": 0.5753012094044406,
+     "assa": 0.7789588818789098,
+     "idf1": 0.782270891512926,
+     "idsw": 238,
+     "fn": 19238,
+     "fp": 6961
+    }
+   }
+  },
+  "doi_chung7": {
+   "speed": {
+    "clips": 80,
+    "mean_FPS": 22.27423766259032,
+    "median_FPS": 22.523350726220755,
+    "min_FPS": 20.35270637048672,
+    "max_FPS": 23.191521081188245,
+    "clips_ge_15": 80,
+    "p90_latency_ms_median": 104.19392700077879,
+    "max_temp_c": 61.0,
+    "vs_goc": {
+     "mean_FPS_gain_pct": 0.9665316818579628,
+     "median_paired_gain_pct": 0.9567683711914632,
+     "CI95_median_paired_gain_pct": [
+      0.8585004592688072,
+      1.0621953899254688
+     ],
+     "clips_faster": 77,
+     "clips_total": 80
+    }
+   },
+   "ap": {
+    "images": 7190,
+    "mAP50": 0.4808896697929127,
+    "mAP50_95": 0.32290590944926234,
+    "classes": {
+     "car": {
+      "AP50": 0.8476117625038309,
+      "AP50_95": 0.5893852936536124,
+      "GT_boxes": 53204,
+      "detections_c25": 51745,
+      "TP_c25_IoU50": 42312,
+      "precision_c25": 0.8177021934486424,
+      "recall_c25": 0.7952785504849259
+     },
+     "truck": {
+      "AP50": 0.4209325891922503,
+      "AP50_95": 0.3097400128260334,
+      "GT_boxes": 3054,
+      "detections_c25": 1965,
+      "TP_c25_IoU50": 1220,
+      "precision_c25": 0.6208651399491094,
+      "recall_c25": 0.3994760969220694
+     },
+     "bus": {
+      "AP50": 0.5180422388067829,
+      "AP50_95": 0.4044083365324321,
+      "GT_boxes": 1469,
+      "detections_c25": 1401,
+      "TP_c25_IoU50": 786,
+      "precision_c25": 0.5610278372591007,
+      "recall_c25": 0.5350578624914908
+     },
+     "motorcycle": {
+      "AP50": 0.37511606515564494,
+      "AP50_95": 0.20529307388703666,
+      "GT_boxes": 226,
+      "detections_c25": 341,
+      "TP_c25_IoU50": 99,
+      "precision_c25": 0.2903225806451613,
+      "recall_c25": 0.43805309734513276
+     },
+     "bicycle": {
+      "AP50": 0.24274569330605478,
+      "AP50_95": 0.10570283034719744,
+      "GT_boxes": 407,
+      "detections_c25": 362,
+      "TP_c25_IoU50": 112,
+      "precision_c25": 0.30939226519337015,
+      "recall_c25": 0.2751842751842752
+     }
+    },
+    "engine": {
+     "onnx": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/tn23_doi_chung7_384x640.onnx",
+     "onnx_sha256": "0912bf30e72fe615acb396a5d737598ea7775dcb6ed33147c91af2916367ccda",
+     "engine": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/tn23_doi_chung7_384x640.engine",
+     "engine_sha256": "a66c6ce4362a7d2cd4c6d9eb09bbbebc0975cfb22edb426e5db4b34237b2cc08",
+     "hw": [
+      384,
+      640
+     ]
+    },
+    "dataset_sha256": "5729d4e93d9a67caac4cf9c51ef501de3d9e974bc5586d5ec63d43d81ca76bab",
+    "runtime": "actual Nano TensorRT",
+    "AP_definition": "R109 argmax/greedy NMS c001/iou.7/maxdet300 + existing Ultralytics AP/matching",
+    "precision_recall_at_fixed_confidence": 0.25,
+    "Nano_pipeline_FPS_measured": false
+   },
+   "tracking": {
+    "bdd": {
+     "hota": 0.43714265254227086,
+     "deta": 0.38510711659648705,
+     "assa": 0.5125976985286114,
+     "idf1": 0.529777008617968,
+     "idsw": 1691,
+     "fn": 27764,
+     "fp": 2699
+    },
+    "ua": {
+     "hota": 0.6568808665340796,
+     "deta": 0.5667487824203473,
+     "assa": 0.7731617731041631,
+     "idf1": 0.7731709757178179,
+     "idsw": 309,
+     "fn": 18310,
+     "fp": 9540
+    }
+   }
+  },
+  "cat50": {
+   "speed": {
+    "clips": 80,
+    "mean_FPS": 25.508248883223025,
+    "median_FPS": 25.87747893536072,
+    "min_FPS": 22.7624228247942,
+    "max_FPS": 26.756441150904394,
+    "clips_ge_15": 80,
+    "p90_latency_ms_median": 92.88791750077507,
+    "max_temp_c": 61.5,
+    "vs_goc": {
+     "mean_FPS_gain_pct": 15.625928843445202,
+     "median_paired_gain_pct": 15.528257444415194,
+     "CI95_median_paired_gain_pct": [
+      15.390538971607693,
+      15.83097627434632
+     ],
+     "clips_faster": 80,
+     "clips_total": 80
+    }
+   },
+   "ap": {
+    "images": 7190,
+    "mAP50": 0.4183292280539117,
+    "mAP50_95": 0.2718176466156208,
+    "classes": {
+     "car": {
+      "AP50": 0.8126808644091672,
+      "AP50_95": 0.5459723497060474,
+      "GT_boxes": 53204,
+      "detections_c25": 51432,
+      "TP_c25_IoU50": 40340,
+      "precision_c25": 0.7843365997822367,
+      "recall_c25": 0.7582136681452523
+     },
+     "truck": {
+      "AP50": 0.3672526653095522,
+      "AP50_95": 0.25798348888059347,
+      "GT_boxes": 3054,
+      "detections_c25": 1712,
+      "TP_c25_IoU50": 1043,
+      "precision_c25": 0.6092289719626168,
+      "recall_c25": 0.3415193189259987
+     },
+     "bus": {
+      "AP50": 0.4735845564384348,
+      "AP50_95": 0.3592801321207489,
+      "GT_boxes": 1469,
+      "detections_c25": 1656,
+      "TP_c25_IoU50": 749,
+      "precision_c25": 0.4522946859903382,
+      "recall_c25": 0.5098706603131382
+     },
+     "motorcycle": {
+      "AP50": 0.26756637423254565,
+      "AP50_95": 0.12556724126034272,
+      "GT_boxes": 226,
+      "detections_c25": 384,
+      "TP_c25_IoU50": 95,
+      "precision_c25": 0.24739583333333334,
+      "recall_c25": 0.42035398230088494
+     },
+     "bicycle": {
+      "AP50": 0.17056167987985876,
+      "AP50_95": 0.07028502111037152,
+      "GT_boxes": 407,
+      "detections_c25": 391,
+      "TP_c25_IoU50": 92,
+      "precision_c25": 0.23529411764705882,
+      "recall_c25": 0.22604422604422605
+     }
+    },
+    "engine": {
+     "onnx": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/tn23_cat50_384x640.onnx",
+     "onnx_sha256": "cc088cc324e4cd2399ad6b41fa16bbbe83b0e0b9f65a5b661166795c9e0f4c92",
+     "engine": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/tn23_cat50_384x640.engine",
+     "engine_sha256": "829fb69b5d7360f2029f98be295bb815a028cd50d9a25492128ffc1e38e9867f",
+     "hw": [
+      384,
+      640
+     ]
+    },
+    "dataset_sha256": "5729d4e93d9a67caac4cf9c51ef501de3d9e974bc5586d5ec63d43d81ca76bab",
+    "runtime": "actual Nano TensorRT",
+    "AP_definition": "R109 argmax/greedy NMS c001/iou.7/maxdet300 + existing Ultralytics AP/matching",
+    "precision_recall_at_fixed_confidence": 0.25,
+    "Nano_pipeline_FPS_measured": false
+   },
+   "tracking": {
+    "bdd": {
+     "hota": 0.41354885542649944,
+     "deta": 0.35803499573351105,
+     "assa": 0.49266901010377073,
+     "idf1": 0.49903561630706933,
+     "idsw": 1619,
+     "fn": 29665,
+     "fp": 2554
+    },
+    "ua": {
+     "hota": 0.6239463236780306,
+     "deta": 0.5381140115857059,
+     "assa": 0.7337812426631639,
+     "idf1": 0.7356923918205235,
+     "idsw": 391,
+     "fn": 20146,
+     "fp": 10420
+    }
+   }
+  },
+  "dau_vao352": {
+   "speed": {
+    "clips": 80,
+    "mean_FPS": 23.912987206975078,
+    "median_FPS": 24.21391816995324,
+    "min_FPS": 21.630912529298207,
+    "max_FPS": 25.01202856466401,
+    "clips_ge_15": 80,
+    "p90_latency_ms_median": 97.08832099931897,
+    "max_temp_c": 61.5,
+    "vs_goc": {
+     "mean_FPS_gain_pct": 8.394792989747412,
+     "median_paired_gain_pct": 8.46942175697809,
+     "CI95_median_paired_gain_pct": [
+      8.249284713901561,
+      8.57464551360081
+     ],
+     "clips_faster": 80,
+     "clips_total": 80
+    }
+   },
+   "ap": {
+    "images": 7190,
+    "mAP50": 0.46562075377780915,
+    "mAP50_95": 0.31254156894806245,
+    "classes": {
+     "car": {
+      "AP50": 0.8408723048975786,
+      "AP50_95": 0.5830553682556451,
+      "GT_boxes": 53204,
+      "detections_c25": 49336,
+      "TP_c25_IoU50": 41404,
+      "precision_c25": 0.8392249067617966,
+      "recall_c25": 0.7782121644989098
+     },
+     "truck": {
+      "AP50": 0.43468314236093686,
+      "AP50_95": 0.31689940308474823,
+      "GT_boxes": 3054,
+      "detections_c25": 1862,
+      "TP_c25_IoU50": 1237,
+      "precision_c25": 0.6643394199785178,
+      "recall_c25": 0.40504256712508185
+     },
+     "bus": {
+      "AP50": 0.5056914357632465,
+      "AP50_95": 0.40397434840474766,
+      "GT_boxes": 1469,
+      "detections_c25": 1023,
+      "TP_c25_IoU50": 715,
+      "precision_c25": 0.6989247311827957,
+      "recall_c25": 0.48672566371681414
+     },
+     "motorcycle": {
+      "AP50": 0.36272870490985454,
+      "AP50_95": 0.18242844796060637,
+      "GT_boxes": 226,
+      "detections_c25": 243,
+      "TP_c25_IoU50": 99,
+      "precision_c25": 0.4074074074074074,
+      "recall_c25": 0.43805309734513276
+     },
+     "bicycle": {
+      "AP50": 0.18412818095742922,
+      "AP50_95": 0.07635027703456473,
+      "GT_boxes": 407,
+      "detections_c25": 217,
+      "TP_c25_IoU50": 80,
+      "precision_c25": 0.3686635944700461,
+      "recall_c25": 0.19656019656019655
+     }
+    },
+    "engine": {
+     "onnx": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/v8n5050_352x608.onnx",
+     "onnx_sha256": "f54b3cdcdb07e18df6516fac8709f365ff667a3ce38110fca5e60897c9287909",
+     "engine": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/v8n5050_352x608.engine",
+     "engine_sha256": "dc6eceefb190d89275b67cc4e8d3509b020f15e4ad3eb6c6c7f498a31270fded",
+     "hw": [
+      352,
+      608
+     ]
+    },
+    "dataset_sha256": "5729d4e93d9a67caac4cf9c51ef501de3d9e974bc5586d5ec63d43d81ca76bab",
+    "runtime": "actual Nano TensorRT",
+    "AP_definition": "R109 argmax/greedy NMS c001/iou.7/maxdet300 + existing Ultralytics AP/matching",
+    "precision_recall_at_fixed_confidence": 0.25,
+    "Nano_pipeline_FPS_measured": false
+   },
+   "tracking": {
+    "bdd": {
+     "hota": 0.43357852541238695,
+     "deta": 0.3760337096756712,
+     "assa": 0.5147438766982099,
+     "idf1": 0.5246270957338329,
+     "idsw": 1583,
+     "fn": 28598,
+     "fp": 2352
+    },
+    "ua": {
+     "hota": 0.6600669324267039,
+     "deta": 0.5709983838696946,
+     "assa": 0.7756870856333752,
+     "idf1": 0.7811393271829005,
+     "idsw": 239,
+     "fn": 19717,
+     "fp": 6826
+    }
+   }
+  },
+  "dau_vao320": {
+   "speed": {
+    "clips": 80,
+    "mean_FPS": 26.53916949875815,
+    "median_FPS": 26.917814927859673,
+    "min_FPS": 23.740952657689835,
+    "max_FPS": 27.920495705877045,
+    "clips_ge_15": 80,
+    "p90_latency_ms_median": 88.87121399948228,
+    "max_temp_c": 60.0,
+    "vs_goc": {
+     "mean_FPS_gain_pct": 20.298972229559563,
+     "median_paired_gain_pct": 20.33350543910828,
+     "CI95_median_paired_gain_pct": [
+      20.216640292523472,
+      20.587914650278893
+     ],
+     "clips_faster": 80,
+     "clips_total": 80
+    }
+   },
+   "ap": {
+    "images": 7190,
+    "mAP50": 0.45633820523513136,
+    "mAP50_95": 0.30902569138273295,
+    "classes": {
+     "car": {
+      "AP50": 0.830881564514514,
+      "AP50_95": 0.5795039026346366,
+      "GT_boxes": 53204,
+      "detections_c25": 47685,
+      "TP_c25_IoU50": 40433,
+      "precision_c25": 0.8479186326937193,
+      "recall_c25": 0.7599616570182693
+     },
+     "truck": {
+      "AP50": 0.42391862100831806,
+      "AP50_95": 0.31262588079786685,
+      "GT_boxes": 3054,
+      "detections_c25": 1732,
+      "TP_c25_IoU50": 1187,
+      "precision_c25": 0.6853348729792148,
+      "recall_c25": 0.3886705959397512
+     },
+     "bus": {
+      "AP50": 0.4892545579003335,
+      "AP50_95": 0.3841875371184855,
+      "GT_boxes": 1469,
+      "detections_c25": 1013,
+      "TP_c25_IoU50": 686,
+      "precision_c25": 0.6771964461994077,
+      "recall_c25": 0.46698434309053777
+     },
+     "motorcycle": {
+      "AP50": 0.38671919359621076,
+      "AP50_95": 0.20532736567945667,
+      "GT_boxes": 226,
+      "detections_c25": 205,
+      "TP_c25_IoU50": 94,
+      "precision_c25": 0.4585365853658537,
+      "recall_c25": 0.415929203539823
+     },
+     "bicycle": {
+      "AP50": 0.15091708915628033,
+      "AP50_95": 0.06348377068321893,
+      "GT_boxes": 407,
+      "detections_c25": 222,
+      "TP_c25_IoU50": 74,
+      "precision_c25": 0.3333333333333333,
+      "recall_c25": 0.18181818181818182
+     }
+    },
+    "engine": {
+     "onnx": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/v8n5050_320x576.onnx",
+     "onnx_sha256": "5dd06bd4d8ce3caefd1acca80b4652dbf3c4d7891d25cfc51b3f7450b3469b81",
+     "engine": "/home/jetson/nano_run/tn23_giam_mo_hinh_20261212/engine/v8n5050_320x576.engine",
+     "engine_sha256": "5a54ab219bfda708750227a9278452d1dbc31ff9158b3b0c478596cf81a57eb3",
+     "hw": [
+      320,
+      576
+     ]
+    },
+    "dataset_sha256": "5729d4e93d9a67caac4cf9c51ef501de3d9e974bc5586d5ec63d43d81ca76bab",
+    "runtime": "actual Nano TensorRT",
+    "AP_definition": "R109 argmax/greedy NMS c001/iou.7/maxdet300 + existing Ultralytics AP/matching",
+    "precision_recall_at_fixed_confidence": 0.25,
+    "Nano_pipeline_FPS_measured": false
+   },
+   "tracking": {
+    "bdd": {
+     "hota": 0.4300726840628563,
+     "deta": 0.37115473207548993,
+     "assa": 0.5120208993968235,
+     "idf1": 0.5226609934503036,
+     "idsw": 1582,
+     "fn": 28878,
+     "fp": 1962
+    },
+    "ua": {
+     "hota": 0.6616523216962392,
+     "deta": 0.5694195832690152,
+     "assa": 0.7817027351071424,
+     "idf1": 0.7856101772193529,
+     "idsw": 244,
+     "fn": 20282,
+     "fp": 5363
+    }
+   }
+  }
+ }
+}

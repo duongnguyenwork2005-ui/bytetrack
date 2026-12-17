@@ -1,0 +1,41 @@
+% Chỉ chỉnh hình thức tại đây; nội dung khoa học ở chuong/.
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\setmonofont{Latin Modern Mono}
+\usepackage{graphicx,amsmath,amssymb,booktabs,tabularx,tikz,url,xurl}
+\usepackage{longtable}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage[left=30mm,right=20mm,top=25mm,bottom=25mm,footskip=13mm]{geometry}
+\usepackage{titlesec,tocloft}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks,unicode]{hyperref}
+\linespread{1.17}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\parindent}{1.65em}
+\setlength{\parskip}{.25em}
+\setcounter{tocdepth}{2}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\makeatletter
+\newcommand{\ChapterCaption}{\@chapapp}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt minus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\ChapterCaption\ \thechapter.}{.45em}{}
+\titleformat{name=\chapter,numberless}[hang]{\normalfont\LARGE\bfseries}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{32pt}
+\titlespacing*{\section}{0pt}{15pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\renewcommand{\cftchappresnum}{Chương\ }
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{5.1em}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftsecdotsep}}
+\newcommand{\tieudephandau}[1]{\begin{center}\Large\bfseries #1\end{center}\vspace{.75em}}

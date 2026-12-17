@@ -1,0 +1,12 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{5pt}
+\captionof{table}{Tốc độ của bốn bộ lọc trên Jetson Nano sau tối ưu.}\label{tab:nano-four-speed}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Bộ lọc & \shortstack{Đoạn dưới\\15 FPS / 80} & FPS trung bình & \shortstack{\texttt{tracker.update}\\trung vị (ms)} & \shortstack{\texttt{tracker.update}\\p90 (ms)}\\\midrule
+KF & 0 & 28,67 & 10,06 & 17,00\\
+EKF & 0 & 28,68 & 12,07 & 20,83\\
+UKF & 7 & 25,65 & 28,80 & 59,28\\
+PF & 10 & 23,05 & 38,13 & 74,31\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize PF: trung bình ba seed. Cùng 80 đoạn; số đoạn PF tính theo FPS trung bình ba seed trên mỗi đoạn; thời gian cập nhật gộp các khung sau khởi động. FPS của PF lấy trung bình ba lượt, phân vị thời gian gộp khung của cả ba lượt. Nguồn: \hyperref[exp:nano-four]{TN10}.\end{minipage}
+\end{minipage}\par\smallskip

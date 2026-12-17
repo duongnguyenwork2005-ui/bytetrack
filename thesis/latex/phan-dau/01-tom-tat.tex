@@ -1,0 +1,11 @@
+\tieudephandau{TÓM TẮT}
+Theo dõi đa đối tượng trong video giao thông là bài toán xác định vị trí và duy trì danh tính của các phương tiện qua nhiều khung hình. Khi phương tiện đổi hướng hoặc bị che khuất, sai lệch dự đoán chuyển động có thể ảnh hưởng đến việc liên kết đối tượng, gây đổi danh tính hoặc mất quỹ đạo. Bên cạnh yêu cầu về chất lượng theo dõi, việc triển khai trên thiết bị nhúng còn đòi hỏi cân đối giữa độ chính xác và chi phí tính toán.
+
+Khóa luận nghiên cứu ảnh hưởng của các bộ lọc ước lượng trạng thái đến hiệu quả theo dõi phương tiện trong hệ thống kết hợp YOLO và ByteTrack. Trên cơ sở cấu hình sử dụng bộ lọc Kalman tuyến tính (KF), khóa luận triển khai và đối chiếu các cấu hình sử dụng bộ lọc Kalman mở rộng (EKF), bộ lọc Kalman dùng biến đổi unscented (UKF) và bộ lọc hạt (PF). Các cấu hình nhận cùng kết quả phát hiện trong cùng quy tắc liên kết và nhiễu đo. Đồng thời, hệ thống được triển khai trên Jetson Nano, áp dụng tiền xử lý trên GPU, chồng lấp các công đoạn xử lý và hợp nhất hàm kích hoạt SiLU nhằm cải thiện tốc độ.
+
+Các thực nghiệm được thực hiện trên sáu tập dữ liệu BDD100K, UA-DETRAC, RoundaboutHD, FastTracker, SVMOT và HELMET, bao gồm đánh giá toàn tập và phân tích các tình huống đổi hướng, che khuất. Chất lượng theo dõi được đánh giá bằng HOTA, IDF1, số lần đổi danh tính và số lần bỏ sót. Tốc độ hệ thống được đo trên Jetson Nano.
+
+Kết quả hai bước liên kết cho thấy chênh lệch HOTA phụ thuộc tập dữ liệu. Khoảng bootstrap dương cho EKF và PF trên BDD100K, EKF và UKF trên UA-DETRAC, UKF và PF trên FastTracker, cả ba bộ lọc phi tuyến trên SVMOT, và EKF cùng PF trên HELMET; các trường hợp còn lại chưa phân biệt rõ với KF. Trên RoundaboutHD ở một phần ba nhịp ảnh gốc, ba bộ lọc phi tuyến có HOTA cao hơn KF 0,65--0,77 điểm. Đối chứng tại ngưỡng đầu vào 0,25 cho thấy điều chỉnh nhiễu đo theo điểm tin cậy giúp KF tăng HOTA 1,11--3,41 điểm so với nhiễu cố định. Trên Jetson Nano, các bước tối ưu nâng tốc độ từ 10,81 lên 28,65 khung hình/giây trên 80 đoạn JPEG với KF; UKF và PF giảm tốc độ trung bình khoảng 11\% và 20\%, có những đoạn dưới 15 khung hình/giây.
+
+\medskip\noindent\textbf{Từ khóa:} Theo dõi đa đối tượng, ByteTrack, bộ lọc Kalman, EKF, UKF, bộ lọc hạt, Jetson Nano.
+\clearpage

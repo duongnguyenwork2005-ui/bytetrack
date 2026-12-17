@@ -1,0 +1,61 @@
+\noindent Bảng~\ref{tab:hyperparameters} liệt kê các tham số dùng trong phép so bốn cấu hình ByteTrack. Các giá trị mô tả cấu hình đã chạy, không phải một lượt chọn tham số mới.
+
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.45\textwidth}@{}}
+\caption{Tham số liên kết và ước lượng trạng thái.}\label{tab:hyperparameters}\\
+\toprule Thành phần & Giá trị & Cách sử dụng\\\midrule\endfirsthead
+\toprule Thành phần & Giá trị & Cách sử dụng\\\midrule\endhead
+\bottomrule\endfoot
+\multicolumn{3}{@{}l@{}}{\textbf{Liên kết và quản lý quỹ đạo}}\\\midrule
+Tiền lọc phát hiện & Điểm $>0{,}10$ & Chung cho sáu tập; cache ban đầu giữ hộp từ ngưỡng $0{,}05$.\\
+Ngưỡng điểm cao & $0{,}25$ & Phân chia nhóm điểm cao của ByteTrack.\\
+Ngưỡng điểm thấp & $0{,}10$ & Giới hạn dưới của nhóm điểm thấp.\\
+Ngưỡng tạo quỹ đạo & $0{,}25$ & Áp dụng cho phát hiện chưa được ghép.\\
+Ngưỡng chi phí ghép lần đầu & $0{,}80$ & Kết hợp điểm tin cậy với IoU.\\
+Ngưỡng chi phí ghép lần hai & $0{,}50$ & Chi phí IoU, không kết hợp điểm tin cậy.\\
+Ghép quỹ đạo chưa xác nhận & $0{,}70$ & Ngưỡng chi phí của nhánh xử lý riêng.\\
+Số phát hiện tối đa & 300 hộp/khung & Sau lọc điểm và lớp.\\
+Xác nhận quỹ đạo & Theo thời điểm khởi tạo & Quỹ đạo sinh ở khung đầu được kích hoạt; quỹ đạo sinh sau đó chờ ghép được ở lần xử lý tiếp theo.\\
+\midrule\multicolumn{3}{@{}l@{}}{\textbf{Nhiễu và khởi tạo EKF/UKF}}\\\midrule
+Hệ số nhiễu vị trí & $1/20$ & Nhân với chiều cao hộp.\\
+Hệ số nhiễu vận tốc & $1/160$ & Nhân với chiều cao hộp.\\
+Nhiễu hướng & $0{,}010$ & Độ lệch chuẩn theo bước, đơn vị rad/bước.\\
+Nhiễu tốc độ quay & $0{,}005$ & Độ lệch chuẩn theo bước, đơn vị rad/bước$^2$ trong mô hình.\\
+Hướng ban đầu & $1{,}50$ rad & Độ lệch chuẩn trước khi suy hướng từ chuyển động.\\
+Tốc độ quay ban đầu & $0{,}10$ rad/bước & Độ lệch chuẩn lúc sinh quỹ đạo.\\
+Hướng sau khởi tạo & $0{,}30$ rad & Độ lệch chuẩn sau khi có đủ độ dời.\\
+Ngưỡng khởi tạo hướng & $0{,}5$ pixel/bước & Dưới ngưỡng này, thử lại ở quan sát sau.\\
+UKF & $n=9$; $\alpha=1$; $\beta=2$; $\kappa=0$ & Giữ cùng nhiễu và phép đo với EKF.\\
+\midrule\multicolumn{3}{@{}l@{}}{\textbf{PF Cartesian}}\\\midrule
+Số hạt & 100 & Lấy mẫu tốc độ quay; vị trí và vận tốc là Gaussian có điều kiện.\\
+Ngưỡng tái lấy mẫu & ESS $<0{,}5N$ & $N$ là số hạt.\\
+Tái lấy mẫu & Hệ thống & Thực hiện khi ESS dưới ngưỡng.\\
+Trạng thái đại diện & Trung bình có trọng số & Góc dùng trung bình vòng.\\
+Seed & 0, 1, 2 & Chấm từng seed trên toàn tập rồi lấy trung bình điểm.\\
+Nhiễu bổ sung sau tái lấy mẫu & Tắt & Không sử dụng roughening.\\
+Phân bố đề xuất tối ưu & Tắt & Không bật nhánh optimal proposal.\\
+\end{longtable}
+\endgroup
+
+\clearpage
+Theo thứ tự trạng thái CTRV $[c_x,c_y,v,\theta,\omega,a,h,\dot a,\dot h]$, vector độ lệch chuẩn nhiễu quá trình là
+\[
+\boldsymbol\sigma_Q=
+\left[\frac{h}{20},\frac{h}{20},\frac{h}{160},0{,}010,0{,}005,
+10^{-2},\frac{h}{20},10^{-5},\frac{h}{160}\right]^{\mathsf T},
+\qquad Q=\operatorname{diag}(\boldsymbol\sigma_Q^2).
+\]
+Các giá trị này ứng với một bước dự đoán. Khi mới sinh quỹ đạo, $v$, $\theta$ và $\omega$ được đặt bằng không; độ bất định của hướng và tốc độ quay được đặt theo Bảng~\ref{tab:hyperparameters}.
+
+Với phép đo $[c_x,c_y,a,h]$, nhiễu đo cơ sở là
+\[
+R_0=\operatorname{diag}\left[
+\left(\frac{h}{20}\right)^2,
+\left(\frac{h}{20}\right)^2,
+0{,}1^2,
+\left(\frac{h}{20}\right)^2\right].
+\]
+Chiều cao $h$ lấy từ dự đoán trước cập nhật. Điểm tin cậy của hộp đang ghép được truyền theo công thức~\eqref{eq:confidence-r}.
+
+Bộ đệm mất dấu được đặt theo nhịp ảnh: BDD test200 dùng 6 khung ở 5 khung/giây; UA test40 dùng 30 khung ở 25 khung/giây; HELMET dùng 12 khung ở 10 khung/giây; SVMOT dùng 36 khung ở 30 khung/giây. FastTracker dùng thời lượng một giây, quy đổi theo nhịp của từng video. Với RoundaboutHD lấy một khung trong mỗi ba khung gốc, bộ đệm được quy đổi từ 18 khung của nhịp gốc thành 6 khung được xử lý; mỗi bước dự đoán ứng với một khung sau lấy mẫu.

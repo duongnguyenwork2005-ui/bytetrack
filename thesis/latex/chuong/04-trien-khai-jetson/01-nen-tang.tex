@@ -1,0 +1,53 @@
+\section{Nền tảng và cấu hình triển khai}
+Cấu hình phần cứng và phần mềm của thiết bị thực nghiệm được tóm tắt trong Bảng~\ref{tab:nano-config}. Các engine dùng FP16 với đầu vào tĩnh: $1\times3\times640\times640$ ở cấu hình chưa tối ưu và $1\times3\times384\times640$ ở các cấu hình đã tối ưu.
+Trong các lượt đo có lưu bản chụp cấu hình nguồn, thiết bị báo chế độ nguồn MAXN và governor CPU \texttt{schedutil}. Nhật ký lúc đo ghi nhận xung CPU thay đổi trong khoảng 1,224--1,479\,GHz; CPU không chạy ở một mức xung cố định. Thứ tự chạy và nhiệt độ được lưu riêng theo từng lượt.
+Checkpoint chứa tham số mô hình đã huấn luyện. Khi triển khai, checkpoint được xuất thành đồ thị ONNX; TensorRT tối ưu đồ thị và dựng engine cho Nano \cite{tensorrt}. Hình~\ref{fig:deployment-dataflow} tách bước chuẩn bị mô hình khỏi luồng dữ liệu khi xử lý ảnh.
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small
+\captionof{table}{Cấu hình Jetson Nano sử dụng trong triển khai.}\label{tab:nano-config}
+\begin{tabularx}{\textwidth}{@{}l X@{}}\toprule
+Thành phần & Cấu hình\\\midrule
+Thiết bị & JETSON-NANO-DEV-KIT: module Jetson Nano 4\,GB, bo mạch mở rộng JETSON-IO-BASE-A\\
+Hệ điều hành & Ubuntu 18.04 trên nền NVIDIA JetPack 4.6, nhân Linux 4.9.337-tegra\\
+CPU & ARM Cortex-A57 bốn nhân, kiến trúc 64 bit, xung nhịp tối đa 1,48\,GHz\\
+GPU & NVIDIA Maxwell, 128 nhân CUDA, compute capability 5.3\\
+Bộ nhớ & 4\,GB LPDDR4, bus 64 bit, dùng chung cho CPU và GPU\\
+Lưu trữ & Thẻ microSD chứa hệ điều hành, mã nguồn và engine TensorRT\\
+Thư viện & CUDA 10.2, TensorRT 8.2.1.9, Python 3.6.9, OpenCV 3.2.0\\\bottomrule
+\end{tabularx}
+\end{minipage}\par\smallskip
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+  box/.style={draw,rounded corners=1pt,align=center,text width=29mm,minimum height=11mm,inner sep=1.2mm,font=\footnotesize},
+  flow/.style={-{Latex[length=2mm]},semithick}]
+  \node[anchor=west,font=\footnotesize\bfseries] at (-16,12) {Chuẩn bị mô hình};
+  \node[box] (checkpoint) at (0,0) {Checkpoint};
+  \node[box] (onnx) at (41,0) {Đồ thị ONNX};
+  \node[box] (builder) at (82,0) {TensorRT\\Dựng engine};
+  \node[box,fill=gray!10] (engine) at (123,0) {Engine và plugin};
+  \draw[flow] (checkpoint) -- (onnx);
+  \draw[flow] (onnx) -- (builder);
+  \draw[flow] (builder) -- (engine);
+  \node[anchor=west,font=\footnotesize\bfseries] at (-16,-23) {Xử lý từng khung hình};
+  \node[box] (image) at (0,-37) {Đọc ảnh JPEG};
+  \node[box] (prepare) at (41,-37) {Resize, đệm\\Đổi kênh, chuẩn hóa};
+  \node[box,fill=gray!10] (execute) at (82,-37) {Tensor đầu vào\\Thực thi engine};
+  \node[box] (raw) at (123,-37) {Đầu ra mạng\\Hộp và điểm lớp};
+  \node[box] (post) at (123,-65) {Giải mã, lọc hộp\\NMS};
+  \node[box] (tracker) at (82,-65) {ByteTrack\\Cập nhật quỹ đạo};
+  \node[box] (output) at (41,-65) {Hộp theo dõi\\ID và lớp};
+  \draw[flow] (image) -- (prepare);
+  \draw[flow] (prepare) -- (execute);
+  \draw[flow] (execute) -- (raw);
+  \draw[flow] (raw) -- (post);
+  \draw[flow] (post) -- (tracker);
+  \draw[flow] (tracker) -- (output);
+  \draw[flow,dashed] (engine.south) -- (123,-16) -- (82,-16) -- (execute.north);
+\end{tikzpicture}
+\captionof{figure}{Đường xuất mô hình và luồng dữ liệu khi chạy hệ thống trên Jetson Nano. Nét đứt chỉ việc nạp engine đã dựng.}\label{fig:deployment-dataflow}
+\end{minipage}\par\smallskip
+
+Ảnh đi qua tiền xử lý, suy luận và hậu xử lý trước khi tới ByteTrack. Checkpoint và ONNX chỉ được xuất một lần ở bước chuẩn bị.
+Chương trình cấp phát bộ đệm, nạp engine cùng plugin, đưa tensor vào và nhận đầu ra. Với phép thử SiLU, đầu ra có dạng $1\times9\times5040$, gồm bốn thành phần hộp và năm giá trị lớp tại các vị trí dự đoán của ba tỉ lệ. Phần giải mã đầu ra được viết theo đúng hình dạng đầu ra của engine. Engine chỉ chạy được trong môi trường đã dựng nó, và thư viện plugin được nạp trước engine.

@@ -1,0 +1,20 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small
+\captionof{table}{Chất lượng phát hiện trên tập val và tốc độ pipeline trên Jetson Nano.}
+\label{tab:chon-detector}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Chỉ số & \shortstack{YOLOv8n\\mixed5} & \shortstack{YOLO11n\\mixed5}\\\midrule
+\multicolumn{3}{@{}l}{\textit{Val BDD100K, UA-DETRAC và RideSafe (7\,790 ảnh, năm lớp)}}\\
+AP50 car (\%) & 85,35 & 84,99\\
+AP50 truck (\%) & 48,63 & 48,20\\
+AP50 bus (\%) & 56,39 & 54,63\\
+AP50 motorcycle (\%) & 30,09 & 29,08\\
+AP50 bicycle (\%) & 19,49 & 22,34\\
+mAP50 (\%) & 47,99 & 47,85\\
+mAP50--95 (\%) & 32,18 & 32,29\\
+\midrule
+FPS pipeline trên Nano & 21,90 & 20,09\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Hai mô hình được tạo bằng cùng quy trình và cùng dữ liệu mixed5 (Mục~\ref{sec:huan-luyen-detector}) và được chấm bằng cùng một cách, ảnh đầu vào $640\times640$. Val gồm 7\,190 ảnh BDD100K và UA-DETRAC cùng 600 ảnh RideSafe (Bảng~\ref{tab:training-splits}). Nhãn RideSafe chỉ có xe máy, nên trên 600 ảnh này chỉ lớp motorcycle được tính; bốn lớp còn lại do 7\,190 ảnh BDD100K và UA-DETRAC quyết định.  Dòng FPS đo cặp trên cùng Nano, native FP16 $384\times640$, cùng pipeline tiền/hậu xử lý và KF với $R(c)$, ngưỡng vào 0,10, 80 đoạn, bỏ 25/150 khung khởi động; cả hai engine không dùng plugin SiLU. AP phía trên chấm trực tiếp checkpoint trên PC ở $640\times640$. Nguồn: \hyperref[exp:chon-detector]{TN1}.\end{minipage}
+\end{minipage}\par\smallskip

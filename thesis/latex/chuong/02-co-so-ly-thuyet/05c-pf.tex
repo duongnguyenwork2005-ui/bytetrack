@@ -1,0 +1,68 @@
+\subsection{Bộ lọc hạt (PF)}\label{sec:pf-theory}
+PF sử dụng các phương pháp Monte Carlo tuần tự để xấp xỉ phân bố trạng thái bằng tập mẫu có trọng số. Cách biểu diễn này cho phép xử lý phân bố không Gaussian và quan hệ chuyển tiếp phi tuyến \cite{arulampalam2002}. Trong theo dõi phương tiện, mỗi quỹ đạo có thể giữ một tập giả thuyết về vị trí, hướng và tốc độ quay, thay vì chỉ giữ một Gaussian duy nhất.
+Với $N$ hạt, phân bố lọc được xấp xỉ bởi
+\begin{equation}
+ p(\mathbf x_k\mid\mathbf z_{1:k})\approx
+ \sum_{i=1}^{N}w_k^{(i)}\delta(\mathbf x_k-\mathbf x_k^{(i)}),\qquad
+ w_k^{(i)}\geq0,\quad\sum_{i=1}^{N}w_k^{(i)}=1,
+ \label{eq:pf-posterior}
+\end{equation}
+trong đó $\mathbf x_k^{(i)}$ là trạng thái hạt, $w_k^{(i)}$ là trọng số chuẩn hóa và $\delta$ là phân bố Dirac. Khi số hạt hữu hạn, chất lượng xấp xỉ phụ thuộc vị trí các hạt và phân bố trọng số. Một giả thuyết chỉ được biểu diễn khi có đủ hạt rơi vào vùng tương ứng.
+
+\subsubsection*{Lấy mẫu và cập nhật trọng số}
+Trong dạng tổng quát, hạt được lấy mẫu từ phân bố đề xuất $q$, sau đó cập nhật trọng số chưa chuẩn hóa theo
+\begin{equation}
+ \widetilde w_k^{(i)}=w_{k-1}^{(i)}
+ \frac{p(\mathbf z_k\mid\mathbf x_k^{(i)})
+ p(\mathbf x_k^{(i)}\mid\mathbf x_{k-1}^{(i)})}
+ {q(\mathbf x_k^{(i)}\mid\mathbf x_{k-1}^{(i)},\mathbf z_k)}.
+ \label{eq:pf-importance}
+\end{equation}
+Biểu thức này áp dụng khi mỗi hạt mới kế thừa hạt ở bước trước theo lịch sử lấy mẫu đang xét. Nếu chọn lại hạt ở bước trước hoặc đổi phân bố đề xuất, công thức trọng số phải tính đến thay đổi đó. Chọn $q$ là phân bố chuyển tiếp tạo ra dạng bootstrap PF: lấy hạt từ mô hình dự đoán, rồi nhân trọng số với likelihood của phép đo.
+Với mô hình cộng nhiễu Gaussian, bước dự đoán bootstrap có dạng
+\begin{equation}
+ \mathbf x_k^{(i)}=f_{k-1}(\mathbf x_{k-1}^{(i)})+\mathbf w_{k-1}^{(i)},\qquad
+ \mathbf w_{k-1}^{(i)}\sim\mathcal N(0,Q_{k-1}^{(i)}).
+ \label{eq:pf-predict}
+\end{equation}
+Nếu $Q$ phụ thuộc trạng thái, mỗi hạt có thể có hiệp phương sai chuyển tiếp tương ứng. Với phép đo tuyến tính, likelihood là
+\begin{equation}
+ p(\mathbf z_k\mid\mathbf x_k^{(i)})
+ =\mathcal N(\mathbf z_k;H\mathbf x_k^{(i)},R_k).
+ \label{eq:pf-likelihood}
+\end{equation}
+Đối với bootstrap, $\widetilde w_k^{(i)}=w_{k-1}^{(i)}p(\mathbf z_k\mid\mathbf x_k^{(i)})$. Trọng số cuối cùng được tính bằng $w_k^{(i)}=\widetilde w_k^{(i)}/\sum_j\widetilde w_k^{(j)}$. Trong mã, có thể tính trên miền log và dùng phép chuẩn hóa log-sum-exp để hạn chế tràn số hoặc mất độ chính xác khi likelihood rất nhỏ. Nếu các hiệp phương sai likelihood khác nhau giữa hạt, những hệ số chuẩn hóa phụ thuộc hạt cũng cần được giữ.
+
+\subsubsection*{Suy biến trọng số và tái lấy mẫu}
+Sau nhiều lần cập nhật, một số ít hạt có thể mang gần như toàn bộ trọng số. Số hạt hiệu dụng là chỉ số thường dùng để kiểm tra mức tập trung này:
+\begin{equation}
+ N_{\mathrm{eff}}=\frac{1}{\sum_{i=1}^{N}(w_k^{(i)})^2},\qquad
+ 1\leq N_{\mathrm{eff}}\leq N.
+ \label{eq:pf-ess}
+\end{equation}
+Giá trị gần $N$ tương ứng với trọng số khá đều, còn giá trị gần một cho thấy chỉ một hạt chi phối. Khi $N_{\mathrm{eff}}<\rho N$, với $0<\rho\leq1$, bộ lọc có thể tái lấy mẫu để tập trung tài nguyên vào những vùng trạng thái đang có trọng số cao.
+Trong tái lấy mẫu hệ thống, chọn $u_0$ đều trên $[0,1/N)$ và tạo các mốc $u_i=u_0+(i-1)/N$, với $i=1,\ldots,N$. Mỗi mốc được ánh xạ vào một hạt theo tổng tích lũy trọng số. Sau tái lấy mẫu, các hạt có trọng số đều $1/N$. Cơ chế này làm giảm số phép rút ngẫu nhiên và giữ số hạt cố định, nhưng có thể tạo nhiều bản sao của cùng trạng thái. Nếu tái lấy mẫu quá thường xuyên hoặc đám mây hạt đã thiếu vùng trạng thái đúng, tính đa dạng vẫn có thể suy giảm.
+
+Tăng số hạt giúp giảm một phần sai số Monte Carlo nhưng làm tăng thời gian và bộ nhớ. Hiệu quả không nhất thiết tăng đều theo số hạt nếu phân bố đề xuất không bao phủ tốt vùng có phép đo. Tương tự, việc thêm nhiễu sau tái lấy mẫu có thể tăng độ đa dạng nhưng cũng có thể làm hộp dự đoán kém ổn định. Các lựa chọn này cần được xem như thay đổi thuật toán có cấu hình và đối chứng riêng.
+
+\subsubsection*{Tổng hợp tập hạt thành hộp liên kết}
+Đối với tọa độ Euclid, một ước lượng điểm thường dùng là trung bình có trọng số
+\begin{equation}
+ \hat{\mathbf x}_k=\sum_iw_k^{(i)}\mathbf x_k^{(i)},\qquad
+ P_k=\sum_iw_k^{(i)}\mathbf e_k^{(i)}\mathbf e_k^{(i)\mathsf T},
+ \label{eq:pf-moments}
+\end{equation}
+trong đó $\mathbf e_k^{(i)}$ là sai khác giữa hạt và giá trị tổng hợp. Với thành phần góc, dùng trung bình vòng và hiệu góc đã chuẩn hóa. Bộ theo dõi dựng hộp để tính IoU bằng các thành phần $c_x,c_y,a,h$ của ước lượng.
+Khi bộ theo dõi sử dụng một hộp đại diện để liên kết, PF phải tổng hợp tập hạt thành hộp đó. Nếu phân bố có hai vùng khả năng cách xa nhau, trung bình có thể nằm giữa hai vùng và không gần hộp của phương tiện nào. Khi chọn một hạt trọng số lớn nhất thay cho trung bình, cách tổng hợp thay đổi và có thể tạo biến động giữa các khung. Vì vậy, dù dùng bao nhiêu hạt, bộ theo dõi vẫn chỉ nhận một hộp dự đoán cho mỗi quỹ đạo khi liên kết.
+
+\subsubsection*{Phân bố đề xuất và Rao--Blackwell hóa}
+Một hướng cải thiện PF là sử dụng phép đo hiện tại để xây dựng phân bố đề xuất. Cách này đưa các mẫu vào vùng trạng thái phù hợp hơn trước khi tính trọng số. Hướng khác là tách trạng thái thành một phần cần lấy mẫu và một phần có thể giải tích có điều kiện. Giả sử $\mathbf x=(\mathbf u,\mathbf r)$, ta có phân tích
+\begin{equation}
+ p(\mathbf u_k,\mathbf r_{0:k}\mid\mathbf z_{1:k})
+ =p(\mathbf u_k\mid\mathbf r_{0:k},\mathbf z_{1:k})
+  p(\mathbf r_{0:k}\mid\mathbf z_{1:k}).
+ \label{eq:rbpf-factorization}
+\end{equation}
+Nếu với một lịch sử $\mathbf r_{0:k}$ đã biết, phần $\mathbf u_k$ thỏa mô hình tuyến tính Gaussian, có thể dùng bộ lọc Kalman có điều kiện cho phần này và chỉ lấy mẫu phần $\mathbf r$. Đó là nguyên lý Rao--Blackwell hóa, được sử dụng để giảm chiều lấy mẫu trong các mô hình có cấu trúc phù hợp \cite{doucet_rbpf}. Mức giảm chi phí và sai số phụ thuộc điều kiện mô hình; khi các điều kiện chỉ đúng xấp xỉ, biến thể cũng cần được trình bày là xấp xỉ.
+
+Bootstrap PF ở trên giải thích các bước dự đoán, tính trọng số và tái lấy mẫu. Chương thiết kế trình bày cấu hình PF Cartesian đã triển khai: lấy mẫu tốc độ quay, cập nhật phần trạng thái còn lại bằng Gaussian có điều kiện và tổng hợp bằng trung bình có trọng số. Nhánh đề xuất tối ưu dùng phép đo hiện tại không được bật trong cấu hình đánh giá (Bảng~\ref{tab:hyperparameters}). Đánh giá nhiều seed giúp phân biệt biến động do lấy mẫu với khác biệt ổn định giữa các cấu hình.

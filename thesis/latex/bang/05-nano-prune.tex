@@ -1,0 +1,15 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Tốc độ và chất lượng phát hiện khi giảm mô hình YOLOv8n mixed5.}
+\label{tab:nano-prune}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cấu hình & FPS & mAP50 (\%) & mAP50--95 (\%)\\\midrule
+Gốc & 22,06 & 47,99 & 32,42\\
+Đối chứng 7 epoch & 22,27 & 48,09 & 32,29\\
+Cắt kênh 7 epoch & 25,51 & 41,83 & 27,18\\
+$352\times608$ & 23,91 & 46,56 & 31,25\\
+$320\times576$ & 26,54 & 45,63 & 30,90\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize FPS trung bình trên 80 đoạn; AP trên 7\,190 ảnh val nội bộ. Cùng TensorRT FP16 và gói xử lý trước hợp nhất SiLU. Nguồn: \hyperref[exp:tn23]{TN4}.\end{minipage}
+\end{minipage}\par\smallskip

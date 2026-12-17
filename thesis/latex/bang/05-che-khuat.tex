@@ -1,0 +1,17 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Kết quả theo dõi trên FastTracker và SVMOT.}\label{tab:che-khuat}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Cấu hình & HOTA (\%) & IDF1 (\%) & IDSW & FN & FP\\\midrule
+\multicolumn{6}{@{}l}{\textit{FastTracker: 12 video}}\\
+KF & 40,74 & 46,92 & 1\,892 & 291\,855 & 65\,665\\
+EKF & 41,06 & 47,30 & 1\,867 & 291\,809 & 65\,488\\
+UKF & 41,01 & 47,38 & 1\,906 & 291\,876 & 65\,931\\
+PF & 41,25 & 47,58 & 1\,916 & 291\,506,67 & 65\,830\\
+\multicolumn{6}{@{}l}{\textit{SVMOT: 9 chuỗi test}}\\
+KF & 43,31 & 43,44 & 251 & 7\,971 & 62\,163\\
+EKF & 44,24 & 44,84 & 261 & 7\,966 & 62\,039\\
+UKF & 44,65 & 45,27 & 250 & 7\,937 & 62\,201\\
+PF & 44,37 & 44,98 & 239,67 & 7\,979,67 & 62\,624\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize YOLOv8n mixed5, điểm $>0{,}10$, hai bước ghép, chung $R(c)$. PF: trung bình ba seed. Nguồn: \hyperref[exp:dc-kichban]{TN8}.\end{minipage}\end{minipage}\par\smallskip

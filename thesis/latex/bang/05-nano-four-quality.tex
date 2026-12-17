@@ -1,0 +1,17 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{5pt}
+\captionof{table}{Chất lượng theo dõi của bốn bộ lọc trên các đoạn đo Nano.}\label{tab:nano-four-quality}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Tập & Bộ lọc & HOTA (\%) & IDF1 (\%) & IDSW & FN & FP\\\midrule
+BDD & KF & 47,75 & 56,17 & 1\,329 & 27\,199 & 1\,732\\
+BDD & EKF & 47,75 & 56,19 & 1\,260 & 27\,336 & 1\,737\\
+BDD & UKF & 47,52 & 55,73 & 1\,266 & 27\,329 & 1\,734\\
+BDD & PF & 47,80 & 56,28 & 1\,189,33 & 27\,378,67 & 1\,731,33\\
+\midrule
+UA & KF & 67,69 & 79,39 & 215 & 18\,703 & 6\,479\\
+UA & EKF & 67,73 & 79,55 & 220 & 18\,721 & 6\,434\\
+UA & UKF & 67,68 & 79,37 & 210 & 18\,709 & 6\,445\\
+UA & PF & 67,64 & 79,30 & 211,00 & 18\,726,67 & 6\,475,33\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Ngưỡng vào $>0{,}25$ cho phép đo Nano. Dòng KF khớp M3 ở Bảng~\ref{tab:nano-silu}. PF: trung bình ba seed. Mỗi tập gồm 40 đoạn, mỗi đoạn 150 khung. Điểm được gộp trên các đoạn; đây không phải kết quả toàn tập. Nguồn: \hyperref[exp:nano-four]{TN10}.\end{minipage}
+\end{minipage}\par\smallskip

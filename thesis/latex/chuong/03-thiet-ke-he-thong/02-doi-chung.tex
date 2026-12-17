@@ -1,0 +1,73 @@
+\section{Bộ theo dõi ByteTrack và SORT}\label{sec:bytetrack-theory}
+
+ByteTrack là bộ theo dõi trực tuyến dựa trên phát hiện, tận dụng hộp điểm thấp để duy trì quỹ đạo đã có \cite{zhang2022bytetrack}. Các hộp này có thể cung cấp quan sát có ích khi phương tiện bị che một phần.
+Gọi $\tau_{\mathrm{high}}$ và $\tau_{\mathrm{low}}$ là các ngưỡng phân chia điểm, với $\tau_{\mathrm{low}}<\tau_{\mathrm{high}}$. Trong triển khai được sử dụng, các phát hiện hợp lệ được chia thành
+\begin{align}
+ \mathcal D_k^{\mathrm{high}}&=\{d\in\mathcal D_k:s(d)\geq\tau_{\mathrm{high}}\},\label{eq:byte-high}\\
+ \mathcal D_k^{\mathrm{low}}&=\{d\in\mathcal D_k:\tau_{\mathrm{low}}<s(d)<\tau_{\mathrm{high}}\}.
+ \label{eq:byte-low}
+\end{align}
+Hai nhóm chỉ nhận hộp hợp lệ về kích thước và vượt ngưỡng thấp. Bước ghép sau chỉ dùng được các hộp điểm thấp còn giữ lại sau tiền lọc của bộ phát hiện.
+Hình~\ref{fig:byte-association} tóm tắt hai bước liên kết: ghép hộp dự đoán với nhóm điểm cao trước, rồi dùng nhóm điểm thấp cho các quỹ đạo đang hoạt động chưa ghép được.
+
+\par\smallskip\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+  box/.style={draw,rounded corners=1pt,align=center,text width=35mm,minimum height=12mm,inner sep=1.5mm,font=\footnotesize},
+  flow/.style={-{Latex[length=2mm]},semithick}]
+  \node[box] (pred) at (0,0) {Hộp dự đoán\\Quỹ đạo đang theo dõi\\và mất dấu còn giữ};
+  \node[box,fill=gray!10] (high) at (51,23) {Phát hiện điểm cao};
+  \node[box] (first) at (51,0) {Liên kết lần đầu};
+  \node[box] (outfirst) at (102,0) {Các cặp ghép\\được chấp nhận};
+  \node[box,fill=gray!10] (low) at (0,-39) {Phát hiện điểm thấp};
+  \node[box] (second) at (51,-39) {Liên kết lần sau};
+  \node[box] (outsecond) at (102,-39) {Các cặp ghép\\bổ sung};
+  \draw[flow] (pred) -- (first);
+  \draw[flow] (high) -- (first);
+  \draw[flow] (first) -- (outfirst);
+  \draw[flow] (low) -- (second);
+  \draw[flow] (first) -- node[right,font=\scriptsize,align=left,text width=42mm]
+    {Quỹ đạo đang hoạt động\\chưa ghép được} (second);
+  \draw[flow] (second) -- (outsecond);
+\end{tikzpicture}
+\captionof{figure}{Hai bước liên kết theo điểm tin cậy của ByteTrack.}\label{fig:byte-association}
+\end{minipage}\par\smallskip
+
+Nhóm điểm thấp chỉ bổ sung các cặp ghép sau lần đầu, giúp duy trì quỹ đạo đã có khi đối tượng bị che một phần. Khởi tạo ID mới có điều kiện riêng để hạn chế nhận nhầm nền hoặc dự đoán thiếu tin cậy.
+Các quỹ đạo đang hoạt động, tạm mất dấu và chưa xác nhận có điều kiện xử lý riêng. Bộ theo dõi cũng kiểm tra riêng những hộp phát hiện có thể dùng để khởi tạo quỹ đạo mới.
+Nếu kết hợp điểm tin cậy ở lần đầu, chi phí có thể được biểu diễn thành $C_{ij}=1-s_j\operatorname{IoU}(B_i,D_j)$ theo lựa chọn cấu hình. Trong hệ thống của khóa luận, lần thứ hai sử dụng chi phí IoU để điểm thấp không tự đẩy mọi cặp ra ngoài ngưỡng chấp nhận.
+
+Phép gán trong triển khai ByteTrack sử dụng bộ giải Jonker--Volgenant qua hàm \texttt{lap.lapjv} \cite{jonker1987}, với giới hạn chi phí của từng bước ghép. Các quỹ đạo hoặc phát hiện vượt giới hạn này được trả về là chưa ghép.
+Bộ lọc dự đoán hộp $B_i$ trước khi tính chi phí và nhận hộp ghép được làm phép đo cập nhật. Khi thiếu phép đo, ByteTrack tiếp tục dự đoán và quản lý mất dấu. Khả năng giữ ID còn phụ thuộc thời gian giữ quỹ đạo, điều kiện khởi tạo, xác nhận và tái kích hoạt.
+Hàm chi phí IoU đang xét dùng vị trí và kích thước hộp dự đoán. Ma trận hiệp phương sai và khoảng cách Mahalanobis chỉ ràng buộc phép ghép khi cơ chế liên kết sử dụng chúng.
+KF với mô hình CV là đối chứng tuyến tính có chi phí thấp. Khi thay bằng EKF, UKF hoặc PF, phép so giữ khung ByteTrack và quy tắc liên kết. Hộp dự đoán khác nhau vẫn có thể tạo các cặp ghép và quỹ đạo khác nhau, nên tác động của bộ lọc được đo trên toàn hệ thống.
+
+
+Trong kịch bản đổi hướng, vận tốc theo hai trục ảnh thay đổi ngay cả khi tốc độ dài của phương tiện gần như không đổi. Trong kịch bản che khuất, bộ phát hiện có thể cung cấp một hộp không đầy đủ hoặc không cung cấp phép đo trong một khoảng thời gian. Khi đó, dự đoán phải được lan truyền qua nhiều bước mà không có hiệu chỉnh tương ứng. Độ bất định và sai số mô hình có thể cùng tăng trong khoảng mất quan sát.
+Đối với xe máy ở xa, hộp có chiều rộng nhỏ làm tăng độ nhạy của liên kết hình học đối với sai số vị trí. Chẳng hạn, với hai hộp cùng kích thước, chỉ dịch ngang một khoảng $d$ và $0\leq d<w$, độ chồng lấp là
+\begin{equation}
+ \operatorname{IoU}=\frac{w-d}{w+d}.
+ \label{eq:iou-translation}
+\end{equation}
+Theo~\eqref{eq:iou-translation}, với cùng một sai lệch $d$, hộp càng hẹp thì IoU càng thấp, nên xe máy được đánh giá riêng trên HELMET.
+KF với mô hình CV là baseline tuyến tính trong cùng ByteTrack và sử dụng trạng thái tám chiều ở~\eqref{eq:state-cv}. Khi khởi tạo quỹ đạo, vị trí và kích thước được lấy từ phép đo, còn vận tốc được khởi tạo theo triển khai tham chiếu. Hiệp phương sai ban đầu biểu diễn độ chưa chắc chắn của các thành phần chưa được quan sát trực tiếp. Nhiễu vị trí và chiều cao phụ thuộc kích thước hộp.
+
+KF thực hiện dự đoán và hiệu chỉnh, còn ByteTrack quản lý các trạng thái chưa xác nhận, đang hoạt động, mất dấu và loại bỏ. Khi thiếu quan sát, triển khai hạn chế vận tốc chiều cao để tránh kích thước hộp biến đổi không hợp lý. Những quy tắc tương thích được giữ cho các cấu hình phi tuyến tương ứng.
+
+
+Phép đánh giá đầy đủ BDD test200 và UA test40 dùng nhịp BDD 5 FPS với bộ đệm 6 khung, UA 25 FPS với bộ đệm 30 khung. Cả hai tương ứng khoảng 1,2 giây theo nhịp đánh giá. Khi bỏ qua khung hình, số khung đã trôi qua tác động đồng thời đến dự đoán và tuổi quỹ đạo. Vì nhịp ảnh khác nhau, bộ đệm được đặt theo thời lượng chứ không theo một số khung cố định.
+Các bảng so sánh bộ lọc trong khóa luận dùng chung quy tắc nhiễu đo $R(c)$ có điều kiện theo điểm tin cậy. Cách thiết lập này giữ cùng cơ chế sử dụng điểm tin cậy cho bốn bộ lọc; KF là đối chứng tuyến tính trong phép so.
+
+Hệ thống tính $R_0$ từ chiều cao dự đoán trước cập nhật, thay chiều cao hộp phát hiện hiện tại. Điểm tin cậy $c$ của hộp phát hiện đang ghép được truyền vào
+\begin{equation}
+R(c)=\max(1-c,0{,}05)R_0.
+\label{eq:confidence-r}
+\end{equation}
+Quy tắc điều chỉnh nhiễu theo điểm tin cậy có liên hệ với cách dùng trong StrongSORT \cite{strongsort}; trong hệ thống này, phần được sử dụng chỉ là cơ chế nhiễu đo. Bộ theo dõi vẫn là ByteTrack và không thêm mạng tái định danh. Công thức này là một quy tắc thực dụng: điểm tin cậy phân lớp được dùng thay cho phương sai định vị.
+
+Các kết quả trong phép so chính tính một bước dự đoán cho mỗi khung được xử lý. Với RoundaboutHD lấy một khung trong ba, bước đó ứng với khoảng thời gian dài gấp ba nhịp gốc và buffer giảm từ 18 xuống 6. Nhiễu quá trình hiện vẫn được đặt theo bước xử lý. Vì vậy, khi so các nhịp ảnh, kết quả bao gồm cả tác động của độ thưa quan sát và độ phù hợp của tham số nhiễu.
+
+SORT được dùng làm bộ theo dõi đối chứng \cite{sort}. Cấu hình sử dụng KF tuyến tính bảy thành phần, liên kết bằng IoU và giữ quy tắc quản lý quỹ đạo của SORT, với ngưỡng IoU $0{,}3$, \texttt{max\_age}=1 và \texttt{min\_hits}=3. SORT nhận cùng kết quả phát hiện đã lưu, ngưỡng điểm $>0{,}25$, lớp phương tiện và tối đa 300 hộp mỗi khung; ByteTrack trong phép so hai bước giữ thêm hộp có điểm trên 0,10; cả hai liên kết trên tập hộp đã chọn mà không tách bộ theo dõi theo lớp. Phép đối chiếu này đánh giá hai bộ theo dõi ở cấp hệ thống, còn tác động của bộ lọc được xét riêng trong các cấu hình ByteTrack.
+
+
+Để kiểm tra ảnh hưởng của nhịp ảnh, Mục~\ref{sec:q-time} bổ sung cấu hình nhiễu gia tốc liên tục, dùng cùng đơn vị thời gian và mật độ phổ giữa các nhịp. Các kết quả cấu hình theo bước và theo thời gian được báo riêng theo đúng phép đo.

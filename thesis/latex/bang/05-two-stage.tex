@@ -1,0 +1,31 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Bật bước ghép điểm thấp: đối chiếu với đầu vào ngưỡng 0,25.}\label{tab:two-stage}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Tập & Bộ lọc & HOTA 0,25 & HOTA 0,10 & IDSW 0,25 & IDSW 0,10\\\midrule
+BDD & KF & 48,08 & 48,29 & 8\,993 & 9\,021\\
+BDD & EKF & 48,20 & 48,47 & 8\,392 & 8\,491\\
+BDD & UKF & 48,00 & 48,25 & 8\,672 & 8\,684\\
+BDD & PF & 48,19 & 48,41 & 8\,145,67 & 8\,214,67\\
+UA & KF & 62,42 & 62,11 & 2\,368 & 1\,989\\
+UA & EKF & 62,71 & 62,39 & 2\,364 & 1\,977\\
+UA & UKF & 62,64 & 62,43 & 2\,378 & 1\,985\\
+UA & PF & 62,68 & 62,22 & 2\,368,67 & 2\,011,67\\
+RoundaboutHD & KF & 39,87 & 40,31 & 1\,031 & 937\\
+RoundaboutHD & EKF & 40,51 & 40,96 & 868 & 810\\
+RoundaboutHD & UKF & 40,52 & 41,00 & 882 & 823\\
+RoundaboutHD & PF & 40,63 & 41,08 & 864 & 803,67\\
+FastTracker & KF & 40,31 & 40,74 & 2\,131 & 1\,892\\
+FastTracker & EKF & 40,85 & 41,06 & 2\,073 & 1\,867\\
+FastTracker & UKF & 40,81 & 41,01 & 2\,133 & 1\,906\\
+FastTracker & PF & 40,83 & 41,25 & 2\,143 & 1\,916\\
+SVMOT & KF & 45,24 & 43,31 & 267 & 251\\
+SVMOT & EKF & 46,20 & 44,24 & 265 & 261\\
+SVMOT & UKF & 46,12 & 44,65 & 272 & 250\\
+SVMOT & PF & 46,45 & 44,37 & 266 & 239,67\\
+HELMET & KF & 34,54 & 35,20 & 1\,096 & 1\,018\\
+HELMET & EKF & 34,93 & 35,55 & 852 & 797\\
+HELMET & UKF & 34,79 & 35,47 & 866 & 816\\
+HELMET & PF & 34,86 & 35,50 & 835 & 805,33\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Giữ high và ngưỡng tạo quỹ đạo 0,25; chỉ đổi tiền lọc. HOTA theo \%. PF: trung bình ba seed.\end{minipage}\end{minipage}\par\smallskip

@@ -1,0 +1,37 @@
+\chapter{Thí nghiệm và cấu hình đánh giá}\label{app:ho-so}
+Bảng~\ref{tab:experiment-index} tập hợp các phép đo được dùng trong khóa luận. Các bảng tracking dùng cùng một cấu hình PF Cartesian 100 hạt.
+
+\begingroup\footnotesize\linespread{1}\selectfont\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{minipage}{\textwidth}\centering
+\captionof{table}{Danh mục thí nghiệm, bộ phát hiện và phạm vi đánh giá.}\label{tab:experiment-index}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.085\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.22\textwidth}@{}}
+\toprule Thí nghiệm & Bộ dữ liệu & Bộ phát hiện & Cấu hình & Số lượng mẫu\\\midrule
+\phantomsection\label{exp:chon-detector}TN1 & Val BDD, UA, RideSafe & YOLOv8n mixed5; YOLO11n mixed5 & Val mixed5; bổ sung FPS cặp native FP16 trên Nano & 7\,790 ảnh năm lớp; 160 lượt trên 80 đoạn Nano.\\
+\phantomsection\label{exp:r53}TN2 & Test BDD100K, UA-DETRAC, RideSafe & YOLOv8n COCO; YOLOv8n mixed5; YOLO11n mixed5 & AP chấm trực tiếp từ checkpoint trên PC & Phạm vi AP tại Bảng~\ref{tab:ap-bdd}.\\
+\phantomsection\label{exp:r162}TN3 & BDD100K, UA-DETRAC & YOLO11n mixed5 & Tiền xử lý CUDA, giữ engine và đầu ra & 80 đoạn và 7\,190 ảnh kiểm chất lượng.\\
+\phantomsection\label{exp:tn23}TN4 & BDD100K, UA-DETRAC; val nội bộ & YOLOv8n mixed5 & Gốc, đối chứng bảy epoch, cắt kênh, hai kích thước đầu vào & 80 đoạn cho mỗi nhánh và 7\,190 ảnh chấm AP.\\
+\phantomsection\label{exp:tn10}TN5 & FastTracker, SVMOT & YOLOv8n mixed5 & Sự kiện che khuất: FastTracker kiểm tra ảnh, SVMOT trích từ nhãn tỷ lệ nhìn thấy; đầu ra tracking của \hyperref[exp:dc-kichban]{TN8}; PF ba seed & 130 sự kiện FastTracker, 90 sự kiện SVMOT.\\
+\phantomsection\label{exp:dc-bddua}TN6 & BDD100K, UA-DETRAC & YOLOv8n mixed5 & Điểm $>0{,}10$, hai bước ghép; KF/EKF/UKF/PF cùng quy tắc $R(c)$; PF ba seed & BDD 200 video; UA 40 video.\\
+\phantomsection\label{exp:sort-current}TN7 & BDD100K, UA-DETRAC & YOLOv8n mixed5 & SORT nguyên bản; IoU $0{,}3$, max\_age 1, min\_hits 3; cùng phát hiện và bộ chấm với ByteTrack & 200 video BDD và 40 video UA; 96\,313 khung.\\
+\phantomsection\label{exp:dc-kichban}TN8 & RoundaboutHD, FastTracker, HELMET, SVMOT & YOLOv8n mixed5 & Điểm $>0{,}10$, hai bước ghép; chung quy tắc nhiễu đo; RoundaboutHD lấy một khung trong mỗi ba khung gốc & Bốn camera, 12 video FastTracker, 182 clip HELMET và chín chuỗi SVMOT.\\
+\bottomrule\end{tabular}\end{minipage}
+\clearpage
+\noindent\begin{minipage}{\textwidth}\centering
+\captionof*{table}{Bảng~\ref{tab:experiment-index} (tiếp): Danh mục thí nghiệm.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.085\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.22\textwidth}@{}}
+\toprule Thí nghiệm & Bộ dữ liệu & Bộ phát hiện & Cấu hình & Số lượng mẫu\\\midrule
+\phantomsection\label{exp:r167}TN9 & BDD100K, UA-DETRAC; val nội bộ & YOLOv8n mixed5 & Bốn mốc M0--M3; cùng KF và $R(c)$ hiện hành & 80 đoạn cho mỗi mốc; AP riêng trên 7\,190 ảnh.\\
+\phantomsection\label{exp:nano-four}TN10 & BDD100K, UA-DETRAC & YOLOv8n mixed5 & KF/EKF/UKF/PF trên M3; thêm GPU-time SiLU và phân rã tuần tự & 80 đoạn, 480 lượt bộ lọc; 8 lượt GPU-time; 16 lượt tuần tự trên 4 đoạn.\\
+\phantomsection\label{exp:controls}TN11 & BDD100K, UA-DETRAC, HELMET & YOLOv8n mixed5 & Điểm $>0{,}10$; KF bỏ $R(c)$ ở điểm $>0{,}25$; HELMET thêm đối chứng ngưỡng và truy vết đầu ra & 422 video; 3\,500 lượt đối chứng; truy vết 182 clip HELMET.\\
+\phantomsection\label{exp:calibration}TN12 & UA train; BDD100K, UA-DETRAC test & YOLOv8n mixed5 & Bốn ứng viên mỗi bộ lọc trên 12 video phát triển, khóa lựa chọn trước test & 288 lượt phát triển; 1\,440 lượt test.\\
+\phantomsection\label{exp:qtime}TN13 & UA train; sáu tập test & YOLOv8n mixed5 & Nhiễu theo thời gian; chín cặp mật độ phổ dùng chung, khóa trên hai nhịp phát triển; RoundaboutHD thêm bốn nhịp & 1\,296 lượt phát triển; 2\,754 lượt test.\\
+\bottomrule\end{tabular}\end{minipage}
+\endgroup
+
+\clearpage
+Để bổ sung cho các điểm trung bình trong Chương~\ref{chap:thuc-nghiem}, Bảng~\ref{tab:pf-seeds} trình bày khoảng biến thiên của PF qua ba seed trên từng tập.
+\input{bang/05-pf-seeds}
+Khoảng HOTA quan sát nằm trong biên độ dưới 0,27 điểm phần trăm ở mỗi tập; rộng nhất trên SVMOT, tập chỉ có chín chuỗi.
+
+\clearpage
+\input{phu-luc/tham-so}
