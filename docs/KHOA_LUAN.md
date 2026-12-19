@@ -1,13 +1,13 @@
-# Quyển và slide đã bảo vệ
+# Quyển bổ sung sau bảo vệ và slide bảo vệ
 
 Tác giả: **Nguyễn Hữu Thái Dương**, mã sinh viên **23021789**, ngành Công nghệ kỹ thuật điện tử – viễn thông, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội. Người hướng dẫn: **TS. Hoàng Gia Hưng**. Kết quả bảo vệ do tác giả cung cấp: **9,25/10**.
 
-- [Quyển PDF nguyên bản](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/Khoa_luan_Nguyen_Huu_Thai_Duong.pdf).
-- [Gói nguồn LaTeX và PDF nguyên bản](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/LaTeX_PDF.zip).
-- [Slide PowerPoint nguyên bản](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/Slide_bao_ve_Nguyen_Huu_Thai_Duong.pptx), gồm cả các slide dự phòng ẩn.
+- [Quyển PDF bổ sung](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/Khoa_luan_Nguyen_Huu_Thai_Duong.pdf).
+- [Gói nguồn LaTeX và PDF bổ sung](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/LaTeX_PDF.zip).
+- [Slide PowerPoint bổ sung](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/Slide_bao_ve_Nguyen_Huu_Thai_Duong.pptx), gồm cả các slide dự phòng ẩn.
 - [Nguồn LaTeX duyệt ngay trên GitHub](../thesis/latex/main.tex).
 
-PDF, ZIP và PowerPoint được sao chép nguyên byte từ sản phẩm cuối trong workspace; không biên tập nội dung hoặc thay số liệu khi đưa lên GitHub. SHA256 và kích thước tải về nằm trong [manifest](../publication/assets.json). Nguồn `thesis/latex` được trích từ chính ZIP công bố, không lấy bản nháp từ lịch sử.
+PDF và LaTeX là bản bổ sung review v2: thêm khảo sát độ nhạy và số đo Nano; slide giữ nguyên bản bảo vệ. Nguồn `thesis/latex` khớp ZIP phát hành. [Bản v1.0 đã bảo vệ](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) được giữ làm đối chiếu. SHA256 và kích thước nằm trong [manifest](../publication/assets.json).
 
 ## Biên dịch lại
 

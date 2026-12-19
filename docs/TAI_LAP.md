@@ -6,7 +6,7 @@
 |---|---|
 | Chạy video và xem hộp/ID | [Colab](COLAB.md) hoặc [cài PC](CAI_DAT.md), video cá nhân, checkpoint phát hành |
 | Đọc/biên dịch khóa luận | PDF hoặc nguồn trong `thesis/latex`, XeLaTeX + BibTeX |
-| Đọc và phát triển phần huấn luyện, đánh giá, Jetson | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/research-source.zip), giải nén vào thư mục riêng |
+| Đọc và phát triển phần huấn luyện, đánh giá, Jetson | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/research-source.zip), giải nén vào thư mục riêng |
 | Chấm lại HOTA/IDF1 toàn tập | Mã nghiên cứu, toàn bộ dữ liệu/nhãn hợp lệ, đúng manifest/split, checkpoint, giao thức từng phép đo |
 | Đo lại tốc độ Nano | Jetson Nano, stack tương ứng, ONNX/engine dựng trên thiết bị, ảnh và thứ tự/warm-up của phép đo |
 
@@ -58,3 +58,7 @@ Thiết bị trong quyển: Nano 4 GB, Ubuntu 18.04/JetPack 4.6, CUDA 10.2, Tens
 Các mốc tối ưu dùng ONNX/engine FP16, đầu vào tĩnh 640×640 (gốc) hoặc 384×640 (tối ưu), cùng 80 đoạn BDD+UA, 150 ảnh/đoạn, bỏ 25 khung đầu, tắt hiển thị. Cấu hình tiền lọc Nano `>0,25` được báo riêng với phép so hai bước PC `>0,10`.
 
 Engine TensorRT phụ thuộc thiết bị và phiên bản, không có engine dùng chung cho mọi máy. Dựng lại từ checkpoint/ONNX trên đúng stack; không dùng script cài PC để cài đè các thư viện JetPack. Tài liệu trong `scripts/nano/` phản ánh các thời điểm triển khai cũ; đối chiếu cấu hình và mốc tối ưu với quyển cuối. Gói nguồn giúp đọc mã; bản phát hành này chưa được cài mới và đo lại trên một Nano khác.
+
+## Bổ sung review v2
+
+Hồ sơ đo và chấm bổ sung: [review-v2-evidence.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/review-v2-evidence.zip). Nano PF25/50/100: 720 lượt, 80 đoạn, ba seed; 96 lượt xung là tập con tám đoạn khác. PC: 8.046 lượt tracking mới, 108 nhóm chấm. Cấu hình chính và notebook thử vẫn giữ; PF100 mới chỉ đối chứng ngân sách, không phải đo lại KF trong cùng chiến dịch. Cần tải dữ liệu/nhãn gốc và sửa đường dẫn để tái lập nghiên cứu. Bản công bố chưa phải bản sao lưu toàn dự án.

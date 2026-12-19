@@ -1,0 +1,11 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Tốc độ PF theo ngân sách hạt trên cùng 80 đoạn Nano.}\label{tab:nano-pf-budget-speed}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Số hạt & FPS TB & FPS nhỏ nhất & \shortstack{Đoạn dưới\\15 FPS / 80} & \shortstack{Update\\trung vị (ms)} & \shortstack{Update\\p90 (ms)}\\\midrule
+25 & 24,16 & 9,55 & 8 & 34,55 & 66,61\\
+50 & 23,79 & 9,34 & 9 & 35,68 & 68,80\\
+100 & 23,10 & 8,56 & 10 & 37,95 & 73,76\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Trung bình ba seed trong từng đoạn trước khi tính FPS trung bình, nhỏ nhất và số đoạn dưới 15 FPS. Thời gian cập nhật gộp 125 mẫu sau khởi động của mỗi lượt, tổng 30\,000 mẫu cho mỗi ngân sách; p90 theo phân vị tuyến tính NumPy, cùng cách tính với Bảng~\ref{tab:nano-four-speed}. PF100 được đo lại trong cùng lượt mới. Nguồn: bổ sung sau bảo vệ của \hyperref[exp:nano-four]{TN10}.\end{minipage}
+\end{minipage}\par\smallskip

@@ -68,6 +68,23 @@ Bảng~\ref{tab:qtime-round} đối chiếu bốn nhịp ảnh RoundaboutHD vớ
 Ở một phần ba nhịp gốc, KF đạt HOTA 44,98\%, cao hơn EKF 44,29\%, UKF 44,49\% và PF 44,90\%. Ba bộ lọc phi tuyến vẫn ít đổi ID hơn KF, nhưng kết quả HOTA không còn cùng chiều với cấu hình theo bước. Ở nhịp gốc, EKF và UKF cao hơn KF về HOTA, còn PF gần bằng KF.  Thí nghiệm này bổ sung kiểm tra độ nhạy của mô hình theo thời gian; các tập đã được khảo sát trước và không được dùng để chọn lại cặp mật độ phổ sau khi chấm.
 
 
+\subsection{Độ nhạy sàn nhiễu đo và ngân sách hạt}\label{sec:post-sensitivity}
+Khảo sát bổ sung sau bảo vệ (\hyperref[exp:post-sensitivity]{TN14}) giữ nguyên cache phát hiện, nhãn và bộ chấm trên sáu tập. Ngưỡng tiền lọc là 0,10, ngưỡng nhóm cao là 0,25; RoundaboutHD lấy một khung trong mỗi ba khung gốc. Cấu hình nhiễu theo bước của phép so chính được giữ nguyên. Chỉ một trong hai thành phần được thay trong mỗi nhánh: sàn của nhiễu đo hoặc số hạt PF. Các nhánh mới gồm 8\,046 lượt tracking, tổng 2\,776\,374 khung xử lý; các điểm sàn 0,05 và PF100 dùng lại kết quả chính đã kiểm đối chiếu.
+
+Với nhiễu đo $R_{\epsilon}(c)=\max(1-c,\epsilon)R_0$, ba mức sàn được xét là $\epsilon\in\{0{,}05;0{,}10;0{,}20\}$. KF, EKF, UKF cùng thay sàn theo quy tắc này; PF giữ 100 hạt và ba seed. Bảng~\ref{tab:r-floor} báo đủ ba mức trên từng tập và bộ lọc.
+\input{bang/05-r-floor}
+Biên độ HOTA quan sát lớn nhất là 0,57 điểm phần trăm, ở PF trên BDD100K. Trên BDD100K, tăng sàn từ 0,05 lên 0,20 làm HOTA của cả bốn bộ lọc giảm 0,51--0,57 điểm; PF giảm từ 48,41\% xuống 47,84\%. Trên RoundaboutHD và HELMET, mức 0,20 cũng thấp hơn 0,05 ở cả bốn bộ lọc. Chiều thay đổi khác nhau trên FastTracker và SVMOT: chẳng hạn, PF trên SVMOT đạt 44,60\% ở sàn 0,20 so với 44,37\% ở sàn 0,05. Đây là các điểm quan sát trên lưới đã thử, chưa có khoảng tin cậy riêng cho chênh lệch giữa các mức sàn.
+
+Kết quả cho thấy lựa chọn sàn có thể ảnh hưởng đến HOTA và mức cho điểm quan sát lớn nhất thay đổi theo tập, bộ lọc. Hệ số sàn vì vậy cần được xét khi hiệu chỉnh mô hình nhiễu trên tập phát triển; ba mức khảo sát chưa thay thế việc hiệu chuẩn điểm tin cậy thành độ bất định định vị. Cấu hình chính không được chọn lại từ các điểm test này.
+
+Đối chứng ngân sách chỉ thay số hạt PF thành 25 hoặc 50, giữ sàn 0,05 và ba seed 0, 1, 2. Bảng~\ref{tab:pf-particles} đối chiếu với PF100 trên cùng sáu tập.
+\input{bang/05-pf-particles}
+So với PF100, HOTA trung bình của PF25 thay đổi từ $-0{,}11$ đến $+0{,}03$ điểm phần trăm; PF50 từ $-0{,}08$ đến $+0{,}03$ điểm. Trên RoundaboutHD, cả hai ngân sách thấp hơn đều giảm HOTA và tăng IDSW: PF25 tăng 10 lần đổi ID, PF50 tăng 11,67 lần theo trung bình ba seed. Trên HELMET, PF25 có HOTA tăng nhẹ nhưng IDSW cũng tăng 12. Các thay đổi về HOTA và đổi ID vì vậy cần được đọc cùng nhau.
+
+Giá trị trung bình chưa mô tả hết dao động theo seed. Trên SVMOT, tập chỉ có chín chuỗi, biên độ HOTA quan sát qua ba seed là 0,41 điểm ở 25 hạt, 0,50 điểm ở 50 hạt và 0,10 điểm ở 100 hạt. Các khoảng này là min--max của ba lần chạy, không phải khoảng tin cậy. Số liệu từng seed và các chỉ số còn lại được giữ trong hồ sơ kết quả; khảo sát không chứng minh một ngân sách luôn tốt hơn trên dữ liệu mới.
+
+Phép so trên PC dùng ngưỡng 0,10 và không cung cấp số đo tốc độ Nano. Chất lượng và tốc độ PF trên đúng các đoạn Nano ở ngưỡng 0,25 được đối chiếu riêng trong Mục~\ref{sec:nano-pf-budget}.
+
 \section{Thảo luận}
 Hai bước liên kết tận dụng được hộp điểm thấp, giúp giảm FN nhưng làm tăng FP ở cả sáu tập. Khoảng cách giữa các bộ lọc phụ thuộc tập và chỉ số: trên BDD, ba bộ lọc phi tuyến ít đổi ID hơn KF nhưng bỏ sót nhiều hơn; trên SVMOT, cả ba có HOTA cao hơn KF dù ngưỡng mới làm điểm của mọi cấu hình giảm so với lần chạy cũ.
 
@@ -75,4 +92,4 @@ Trên RoundaboutHD, việc giữ một khung trong ba khung gốc làm khoảng 
 
 Đối chứng tại cùng ngưỡng 0,25 cho thấy dùng $R(c)$ thay nhiễu cố định giúp KF tăng HOTA 3,41 điểm trên BDD, 1,11 điểm trên UA và 2,30 điểm trên HELMET. Mức này lớn hơn nhiều chênh lệch giữa các bộ lọc. Điểm tin cậy tác động trực tiếp đến từng bước hiệu chỉnh; vì vậy lợi ích của $R(c)$ được tách khỏi tác động của việc thay mô hình chuyển động.
 
-Trên Nano, ba nhóm tối ưu nâng FPS từ 10,81 lên 28,65. UKF và PF giảm FPS trung bình khoảng 11\% và 20\% so với KF; có 7 và 10 đoạn dưới 15 FPS. Các cảnh khó vì vậy không được mô tả đầy đủ bằng tốc độ trung bình. Đo với CPU khóa xung và giảm số hạt là các kiểm tra bổ sung để xác định chi phí triển khai trong những cảnh này.
+Trên Nano, ba nhóm tối ưu nâng FPS từ 10,81 lên 28,65. UKF và PF100 giảm FPS trung bình khoảng 11\% và 20\% so với KF; có 7 và 10 đoạn dưới 15 FPS. Các cảnh khó vì vậy không được mô tả đầy đủ bằng tốc độ trung bình. Đối chứng khóa xung và ngân sách hạt ở Mục~\ref{sec:ket-qua-nano} bổ sung số đo cho chi phí triển khai. Khảo sát sàn nhiễu ở Mục~\ref{sec:post-sensitivity} ghi nhận biên độ HOTA tối đa 0,57 điểm; quy tắc nhiễu đo vì vậy cần được hiệu chỉnh trên tập phát triển.

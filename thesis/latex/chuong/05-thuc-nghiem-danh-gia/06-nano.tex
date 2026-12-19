@@ -32,7 +32,7 @@ Thời gian suy luận trung vị giảm rõ nhất, từ 62,28 ms của M0 xu�
 
 Sau tối ưu, bốn bộ lọc được chạy trên cùng 80 đoạn ảnh với engine FP16 có hợp nhất SiLU. Mỗi đoạn gồm 150 khung; chất lượng được chấm trên cả đoạn, còn thống kê tốc độ bỏ 25 khung đầu. Thứ tự các bộ lọc được xoay vòng theo đoạn, tổng cộng 480 lượt. Mã theo dõi hiện hành đã được kiểm tra trên cùng 100 khung ở PC và Nano: kết quả MOT và lớp đối tượng trùng nhau cho cả sáu lượt KF, EKF, UKF và ba seed PF. Bảng~\ref{tab:nano-four-speed} trình bày tốc độ và thời gian cập nhật bộ theo dõi.
 \input{bang/05-nano-four-speed}
-KF và EKF có FPS trung bình gần bằng nhau, trong khi UKF và PF thấp hơn. Thời gian cập nhật trung vị của UKF và PF lần lượt là 28,80 và 38,13 ms; p90 tăng lên 59,28 và 74,31 ms, cho thấy chi phí thay đổi đáng kể giữa các khung. Ở đoạn chậm nhất, FPS trung bình của UKF và PF lần lượt là 10,21 và 8,30.
+KF và EKF có FPS trung bình gần bằng nhau, trong khi UKF và PF thấp hơn. Thời gian cập nhật trung vị của UKF và PF lần lượt là 28,80 và 38,13 ms; p90 tăng lên 59,28 và 74,31 ms, cho thấy chi phí thay đổi đáng kể giữa các khung. Ở đoạn chậm nhất, FPS trung bình của UKF và PF lần lượt là 10,21 và 8,46 sau khi lấy trung bình ba seed trong từng đoạn đối với PF; giá trị 8,30 là lượt seed đơn lẻ chậm nhất.
 
 Thiết bị báo chế độ nguồn MAXN. Nhật ký của 480 lượt đo bốn bộ lọc ghi nhận xung CPU trong khoảng 1,224--1,479\,GHz; 206 lượt có nhiều hơn một mức xung. Cả tám lượt GPU-time và 16 lượt phân rã công đoạn cũng ghi nhận xung CPU thay đổi. Các phép đo được thực hiện với CPU điều chỉnh xung động. Đầu vào là ảnh JPEG đặt sẵn trong bộ nhớ tạm, tắt hiển thị, nên số đo chưa bao gồm thu nhận từ camera và truyền dữ liệu. Tiền xử lý CUDA nằm trong đường thực thi suy luận; các công đoạn chạy gối đầu nên không cộng thời gian trung vị từng công đoạn để suy ra FPS.
 
@@ -41,3 +41,22 @@ Bảng~\ref{tab:nano-four-quality} đối chiếu chất lượng theo dõi trê
 Trên các đoạn BDD, PF có HOTA cao nhất và ít đổi ID nhất, nhưng FN cao hơn KF. Trên các đoạn UA, EKF có HOTA cao nhất, còn UKF ít đổi ID nhất. Trong từng tập đoạn, HOTA của bốn cấu hình chênh nhau dưới 0,3 điểm phần trăm.
 
 Phép so bốn bộ lọc và phép đo M0--M3 dùng chung mã theo dõi hiện hành và $R(c)$, với điểm đầu vào trên $0{,}25$. M3 và dòng KF của phép so bốn bộ lọc khớp hoàn toàn đầu ra trên 80 đoạn. Đây là các phép đo Nano riêng; kết quả trên sáu tập đầy đủ dùng ngưỡng $0{,}10$ để thực hiện hai bước liên kết.
+
+\subsection{Đối chứng khóa xung}
+Đối chứng bổ sung dùng tám đoạn cố định, gồm bốn đoạn đầu theo thứ tự tên của mỗi tập BDD và UA trong danh sách đo. Trong cùng một lần khởi động, mỗi điều kiện xung động hoặc khóa gồm 48 lượt: KF, EKF, UKF và PF100 với ba seed. Mỗi lượt xử lý 150 khung, bỏ 25 khung đầu khi tổng hợp thời gian. Engine, ngưỡng đầu vào và các tham số theo dõi giữ nguyên. Nhật ký khối khóa ghi CPU ở 1\,479 MHz, GPU ở 921,6 MHz và EMC ở 1\,600 MHz; giới hạn xung và chế độ nguồn được khôi phục sau đo. Bảng~\ref{tab:nano-locked} trình bày kết quả.
+\input{bang/05-nano-locked}
+Thứ hạng FPS của KF và EKF đổi giữa hai điều kiện; ở khối khóa, chênh lệch EKF--KF chỉ 0,08 FPS. Thứ tự chi phí cập nhật theo cả trung vị và p90 vẫn là KF $<$ EKF $<$ UKF $<$ PF. Tuy vậy, p90 của UKF tăng từ 29,44 lên 30,97 ms và của PF tăng từ 38,57 lên 39,53 ms. PF trên nhóm UA cũng giảm FPS trung bình từ 27,92 xuống 27,76. Khóa xung vì vậy không làm mọi chỉ tiêu cải thiện đồng đều.
+
+Trong 48 cặp cùng đoạn, bộ lọc và seed, tệp quỹ đạo và lớp đối tượng giống từng byte. Kết quả này kiểm tra tính nhất quán của đầu ra giữa hai điều kiện, không thay cho chấm lại chất lượng với nhãn. Mức thay đổi FPS trung vị theo cặp của KF, EKF, UKF và PF lần lượt là 0,08; 0,07; 0,04 và 0,01. Mức tăng trung bình của EKF và PF chịu ảnh hưởng lớn bởi cặp đoạn BDD đầu tiên; các cặp này vẫn được giữ trong thống kê.
+
+Tập con được chọn theo tên trước đo và không bao gồm mọi cảnh chậm trong 80 đoạn. Khối xung động luôn chạy trước khối khóa, dù thứ tự đoạn ở khối sau được đảo và thứ tự bộ lọc được xoay theo đoạn. Ảnh hưởng thời gian, nhiệt độ, bộ nhớ tạm và trạng thái bộ nhớ vì vậy chưa tách khỏi điều kiện xung. Đối chứng này mô tả tám đoạn đã đo, chưa đủ để quy toàn bộ chênh lệch tốc độ cho riêng việc khóa xung hoặc bảo đảm thời gian thực trên toàn bộ dữ liệu.
+
+\subsection{Ngân sách hạt của PF}\label{sec:nano-pf-budget}
+Khảo sát bổ sung sau bảo vệ chỉ thay số hạt ở các mức 25, 50 và 100. Mỗi mức dùng ba seed trên đúng 80 đoạn của phép đo Nano, tổng cộng 720 lượt trong cùng một lần khởi động. PF100 được đo lại cùng hai ngân sách thấp hơn. Thứ tự chín tổ hợp ngân sách và seed được xoay theo đoạn; đầu vào, engine M3, quy tắc nhiễu đo và các tham số liên kết giữ nguyên. Mỗi lượt xử lý 150 khung, bỏ 25 khung đầu khi tính tốc độ; chất lượng chấm trên cả đoạn.
+\input{bang/05-nano-pf-budget-speed}
+\input{bang/05-nano-pf-budget-quality}
+So với PF100, chênh lệch HOTA của PF25 trên các đoạn BDD và UA lần lượt là $+0,04$ và $-0,01$ điểm; PF50 là $-0,05$ và $-0,04$ điểm. Các điểm chất lượng được chấm riêng từng seed trước khi lấy trung bình.
+
+FPS nhỏ nhất theo đoạn sau khi gộp ba seed là 9,55 với 25 hạt; 9,34 với 50 hạt; 8,56 với 100 hạt. Số đoạn dưới 15 FPS tương ứng là 8; 9; 10. Đây là tốc độ xử lý trung bình của từng đoạn JPEG đặt sẵn trong bộ nhớ tạm. Nó chưa bảo đảm mọi khung đáp ứng hạn thời gian hoặc mô tả trọn đường thu nhận camera và truyền dữ liệu.
+
+Ba ngân sách được so trên dữ liệu đã dùng trong phát triển; các điểm quan sát không kèm khoảng tin cậy mới và không dùng để chọn lại cấu hình chính trên test. Xung được điều chỉnh động; thứ tự xoay giúp phân bố các cấu hình trong lượt đo nhưng chưa tách hết ảnh hưởng của thời gian, nhiệt độ, tải nền và trạng thái bộ nhớ. Kết quả trên sáu tập với ngưỡng 0,10 được báo riêng ở Mục~\ref{sec:post-sensitivity}.

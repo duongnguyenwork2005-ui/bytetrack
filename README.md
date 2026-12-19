@@ -5,17 +5,17 @@
 
 Tên đề tài: *Nghiên cứu đánh giá hiệu năng các bộ lọc ước lượng trạng thái phi tuyến trong bài toán theo dõi phương tiện giao thông trên nền tảng nhúng Jetson Nano*.
 
-Hệ thống dùng YOLO phát hiện phương tiện, ByteTrack duy trì ID và bốn cấu hình ước lượng chuyển động: KF, EKF, UKF, PF Cartesian 100 hạt. Kho này cung cấp bản khóa luận đã bảo vệ, mã chạy video và mã nghiên cứu.
+Hệ thống dùng YOLO phát hiện phương tiện, ByteTrack duy trì ID và bốn cấu hình ước lượng chuyển động: KF, EKF, UKF, PF Cartesian 100 hạt. Kho này cung cấp bản khóa luận bổ sung sau bảo vệ, mã chạy video và mã nghiên cứu.
 
 ## Bắt đầu bằng một liên kết
 
 | Bạn muốn | Bấm vào đây |
 |---|---|
 | **Chạy thử trên trình duyệt, không cài trên máy** | **[▶ Mở Google Colab](https://colab.research.google.com/github/duongnguyenwork2005-ui/bytetrack/blob/main/notebooks/Chay_thu_ByteTrack.ipynb)** |
-| Đọc khóa luận PDF | [Tải/mở PDF](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/Khoa_luan_Nguyen_Huu_Thai_Duong.pdf) |
-| Xem slide bảo vệ | [Tải PowerPoint](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/Slide_bao_ve_Nguyen_Huu_Thai_Duong.pptx) |
+| Đọc khóa luận PDF | [Tải/mở PDF](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/Khoa_luan_Nguyen_Huu_Thai_Duong.pdf) |
+| Xem slide bảo vệ | [Tải PowerPoint](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/Slide_bao_ve_Nguyen_Huu_Thai_Duong.pptx) |
 | Cài và chạy trên Windows/Linux | [Hướng dẫn từng bước](docs/CAI_DAT.md) |
-| Tải trọn bộ bản công bố | [Bản phát hành v1.0-thesis-2026](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) |
+| Tải trọn bộ bản công bố | [Bản phát hành v1.1-review-v2-2026](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.1-review-v2-2026) |
 
 **Chạy bằng Colab:** mở link → đăng nhập Google → bấm ▶ từng ô từ trên xuống → dùng video mẫu hoặc chọn video của bạn → chọn KF/EKF/UKF/PF → chạy → xem và tải kết quả. GPU là tùy chọn; có thể dùng CPU. Ô cài đặt tự tải mã và thư viện; không cần Conda, Git hay C++ trên máy cá nhân. [Hướng dẫn Colab từng bước](docs/COLAB.md).
 
@@ -36,10 +36,10 @@ Sau khi cài, hãy dùng Python trong `.venv` (Windows: `.venv\Scripts\python.ex
 
 | Thành phần | Vị trí |
 |---|---|
-| PDF, slide, gói LaTeX/PDF nguyên bản | [Releases](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) |
+| PDF, slide, gói LaTeX/PDF nguyên bản | [Releases](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.1-review-v2-2026) |
 | Nguồn LaTeX, bảng và hình của bản công bố | [thesis/latex](thesis/latex), [cách biên dịch](docs/KHOA_LUAN.md) |
-| Checkpoint YOLOv8n mixed5 50/50 dùng trong quyển | [Tải checkpoint](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/yolov8n_mixed5_interp50.pt), SHA256 trong [manifest](publication/assets.json) |
-| Mã huấn luyện, xử lý dữ liệu, chấm điểm, Jetson và các công cụ nghiên cứu | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.0-thesis-2026/research-source.zip), [hướng dẫn nghiên cứu](docs/TAI_LAP.md) |
+| Checkpoint YOLOv8n mixed5 50/50 dùng trong quyển | [Tải checkpoint](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/yolov8n_mixed5_interp50.pt), SHA256 trong [manifest](publication/assets.json) |
+| Mã huấn luyện, xử lý dữ liệu, chấm điểm, Jetson và các công cụ nghiên cứu | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/research-source.zip), [hướng dẫn nghiên cứu](docs/TAI_LAP.md) |
 | Nguồn dữ liệu và phạm vi tái lập | [Dữ liệu/thực nghiệm](docs/TAI_LAP.md) |
 | Mã chạy PC và kiểm thử | [Hướng dẫn mã nguồn](docs/DEVELOPER.md) |
 | Các tệp đã công bố và mã SHA256 | [publication/assets.json](publication/assets.json) |
@@ -55,3 +55,9 @@ Chạy một video cá nhân giúp kiểm tra hệ thống. Để chấm HOTA/ID
 ## Giấy phép và ghi nhận nguồn
 
 Mã ứng dụng được công bố theo [AGPL-3.0](LICENSE), cùng các thông báo nguồn tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Tài liệu khóa luận, slide, checkpoint và dữ liệu bên thứ ba có phạm vi riêng được nêu tại đó. Khi sử dụng kết quả nghiên cứu, vui lòng trích dẫn [thông tin khóa luận](CITATION.cff).
+
+## Bản bổ sung review v2
+
+Đã bổ sung khảo sát sàn nhiễu 0,05/0,10/0,20, PF25/50/100 trên sáu tập và 720 lượt Nano, cùng 96 lượt đối chứng xung. [Hồ sơ kết quả](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/review-v2-evidence.zip). Các giới hạn và số liệu bất lợi được báo trong quyển. Slide giữ bản bảo vệ. [Bản v1.0 đã bảo vệ](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.0-thesis-2026) vẫn được lưu.
+
+**[Tải một ZIP chứa mã, mô hình, PDF, slide và hướng dẫn](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/ByteTrack_day_du_v1.1.zip)**. Giải nén, mở README rồi chạy setup; hoặc bấm link Colab ở trên. [SHA-256 các tệp](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/SHA256SUMS.txt). ZIP bản công bố không chứa toàn bộ dữ liệu nghiên cứu gốc.

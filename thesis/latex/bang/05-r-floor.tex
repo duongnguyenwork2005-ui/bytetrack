@@ -1,0 +1,32 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Độ nhạy HOTA theo sàn của nhiễu đo.}\label{tab:r-floor}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Tập & Bộ lọc & $\epsilon=0{,}05$ & $0{,}10$ & $0{,}20$ & Biên độ (điểm)\\\midrule
+BDD100K & KF & 48,29 & 48,18 & 47,78 & 0,51\\
+BDD100K & EKF & 48,47 & 48,36 & 47,91 & 0,56\\
+BDD100K & UKF & 48,25 & 48,15 & 47,72 & 0,54\\
+BDD100K & PF & 48,41 & 48,29 & 47,84 & 0,57\\
+UA-DETRAC & KF & 62,11 & 62,10 & 61,98 & 0,12\\
+UA-DETRAC & EKF & 62,39 & 62,37 & 62,34 & 0,05\\
+UA-DETRAC & UKF & 62,43 & 62,43 & 62,30 & 0,13\\
+UA-DETRAC & PF & 62,22 & 62,21 & 62,10 & 0,13\\
+RoundaboutHD & KF & 40,31 & 40,29 & 39,95 & 0,37\\
+RoundaboutHD & EKF & 40,96 & 40,93 & 40,60 & 0,36\\
+RoundaboutHD & UKF & 41,00 & 40,97 & 40,64 & 0,36\\
+RoundaboutHD & PF & 41,08 & 41,04 & 40,67 & 0,41\\
+FastTracker & KF & 40,74 & 40,73 & 40,68 & 0,06\\
+FastTracker & EKF & 41,06 & 41,06 & 41,12 & 0,07\\
+FastTracker & UKF & 41,01 & 41,00 & 41,09 & 0,09\\
+FastTracker & PF & 41,25 & 41,25 & 41,20 & 0,06\\
+SVMOT & KF & 43,31 & 43,31 & 43,56 & 0,25\\
+SVMOT & EKF & 44,24 & 44,46 & 44,27 & 0,23\\
+SVMOT & UKF & 44,65 & 44,65 & 44,63 & 0,02\\
+SVMOT & PF & 44,37 & 44,37 & 44,60 & 0,23\\
+HELMET & KF & 35,20 & 35,09 & 34,82 & 0,39\\
+HELMET & EKF & 35,55 & 35,46 & 35,18 & 0,38\\
+HELMET & UKF & 35,47 & 35,37 & 35,08 & 0,38\\
+HELMET & PF & 35,50 & 35,41 & 35,12 & 0,38\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize HOTA tính bằng \%; biên độ là chênh lệch lớn nhất giữa ba mức trên cùng tập/bộ lọc. Cùng hai bước liên kết; RoundaboutHD ở một phần ba nhịp gốc. PF100: trung bình điểm ba seed. Mức 0,05 dùng lại kết quả chính đã kiểm parity; hai mức còn lại chạy bổ sung sau bảo vệ. Không chọn lại cấu hình trên test. Nguồn: \hyperref[exp:post-sensitivity]{TN14}.\end{minipage}
+\end{minipage}\par\smallskip

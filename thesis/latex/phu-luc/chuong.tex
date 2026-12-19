@@ -1,5 +1,5 @@
 \chapter{Thí nghiệm và cấu hình đánh giá}\label{app:ho-so}
-Bảng~\ref{tab:experiment-index} tập hợp các phép đo được dùng trong khóa luận. Các bảng tracking dùng cùng một cấu hình PF Cartesian 100 hạt.
+Bảng~\ref{tab:experiment-index} tập hợp các phép đo được dùng trong khóa luận. Các phép so tracking chính dùng PF Cartesian 100 hạt; khảo sát ngân sách báo riêng 25, 50 và 100 hạt.
 
 \begingroup\footnotesize\linespread{1}\selectfont\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \noindent\begin{minipage}{\textwidth}\centering
@@ -21,10 +21,11 @@ Bảng~\ref{tab:experiment-index} tập hợp các phép đo được dùng tron
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.085\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.22\textwidth}@{}}
 \toprule Thí nghiệm & Bộ dữ liệu & Bộ phát hiện & Cấu hình & Số lượng mẫu\\\midrule
 \phantomsection\label{exp:r167}TN9 & BDD100K, UA-DETRAC; val nội bộ & YOLOv8n mixed5 & Bốn mốc M0--M3; cùng KF và $R(c)$ hiện hành & 80 đoạn cho mỗi mốc; AP riêng trên 7\,190 ảnh.\\
-\phantomsection\label{exp:nano-four}TN10 & BDD100K, UA-DETRAC & YOLOv8n mixed5 & KF/EKF/UKF/PF trên M3; thêm GPU-time SiLU và phân rã tuần tự & 80 đoạn, 480 lượt bộ lọc; 8 lượt GPU-time; 16 lượt tuần tự trên 4 đoạn.\\
+\phantomsection\label{exp:nano-four}TN10 & BDD100K, UA-DETRAC & YOLOv8n mixed5 & KF/EKF/UKF/PF trên M3; thêm GPU-time SiLU và phân rã tuần tự & 80 đoạn, 480 lượt bộ lọc; 8 lượt GPU-time; 16 lượt tuần tự; bổ sung 96 lượt xung và 720 lượt ngân sách PF.\\
 \phantomsection\label{exp:controls}TN11 & BDD100K, UA-DETRAC, HELMET & YOLOv8n mixed5 & Điểm $>0{,}10$; KF bỏ $R(c)$ ở điểm $>0{,}25$; HELMET thêm đối chứng ngưỡng và truy vết đầu ra & 422 video; 3\,500 lượt đối chứng; truy vết 182 clip HELMET.\\
 \phantomsection\label{exp:calibration}TN12 & UA train; BDD100K, UA-DETRAC test & YOLOv8n mixed5 & Bốn ứng viên mỗi bộ lọc trên 12 video phát triển, khóa lựa chọn trước test & 288 lượt phát triển; 1\,440 lượt test.\\
 \phantomsection\label{exp:qtime}TN13 & UA train; sáu tập test & YOLOv8n mixed5 & Nhiễu theo thời gian; chín cặp mật độ phổ dùng chung, khóa trên hai nhịp phát triển; RoundaboutHD thêm bốn nhịp & 1\,296 lượt phát triển; 2\,754 lượt test.\\
+\phantomsection\label{exp:post-sensitivity}TN14 & Sáu tập test & YOLOv8n mixed5 & Sàn $R(c)$ 0,05/0,10/0,20; PF 25/50/100 hạt, ba seed; điểm $>0{,}10$ & 8\,046 lượt tracking mới, 2\,776\,374 khung; đối chiếu mốc 0,05/PF100.\\
 \bottomrule\end{tabular}\end{minipage}
 \endgroup
 
