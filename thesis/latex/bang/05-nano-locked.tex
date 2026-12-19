@@ -1,0 +1,16 @@
+\par\smallskip\noindent\begin{minipage}{\textwidth}\centering
+\small\setlength{\tabcolsep}{4pt}
+\captionof{table}{Đối chứng xung động và xung khóa trên tám đoạn Nano.}\label{tab:nano-locked}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Bộ lọc & Xung & FPS TB & FPS nhỏ nhất & \shortstack{Update\\trung vị (ms)} & \shortstack{Update\\p90 (ms)}\\\midrule
+KF & Động & 29,01 & 28,40 & 8,23 & 11,62\\
+KF & Khóa & 29,12 & 28,23 & 8,18 & 11,46\\
+EKF & Động & 28,73 & 25,99 & 9,20 & 12,96\\
+EKF & Khóa & 29,19 & 28,35 & 9,29 & 12,73\\
+UKF & Động & 27,53 & 22,91 & 21,53 & 29,44\\
+UKF & Khóa & 27,57 & 22,93 & 21,67 & 30,97\\
+PF & Động & 25,23 & 17,71 & 27,69 & 38,57\\
+PF & Khóa & 25,73 & 17,49 & 27,86 & 39,53\\
+\bottomrule\end{tabular}
+\par\smallskip\begin{minipage}{.97\textwidth}\footnotesize Cùng tám đoạn, bỏ 25 khung đầu mỗi lượt. PF100 gộp ba seed trong từng đoạn trước khi tổng hợp. Update là trung bình của trung vị và p90 từng lượt, khác phân vị gộp khung trong Bảng~\ref{tab:nano-four-speed}. Nguồn: đối chứng bổ sung của \hyperref[exp:nano-four]{TN10}.\end{minipage}
+\end{minipage}\par\smallskip
