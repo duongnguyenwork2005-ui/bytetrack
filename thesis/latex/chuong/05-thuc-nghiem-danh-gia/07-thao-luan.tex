@@ -1,39 +1,25 @@
-\section{Phân tích độ vững}
-\subsection{Khoảng tin cậy theo video}
-Bảng~\ref{tab:bootstrap-quality} tổng hợp chênh lệch HOTA và IDF1 so với KF trên năm tập, tính từ 5\,000 mẫu bootstrap ghép cặp theo video.
-\input{bang/05-bootstrap-quality}
-Trên BDD, khoảng HOTA của EKF và PF dương, còn UKF chứa không. Trên UA, EKF và UKF dương, còn PF chứa không. Trên FastTracker, UKF và PF dương, còn EKF chứa không. Trên SVMOT, cả ba khoảng đều dương. Trên HELMET, EKF và PF dương, còn UKF chứa không. Các khoảng này mô tả phép lấy mẫu lại video hiện có, chưa tính quá trình lựa chọn cấu hình.
+\section{Ảnh hưởng của các tham số theo dõi}
+Các đối chứng trong mục này xem xét ngưỡng điểm phát hiện, cách đặt nhiễu và số hạt PF. Điều kiện của từng phép đo được giữ nguyên và được phân biệt khi phân tích kết quả.
 
-\subsection{Nhịp ảnh và nhóm xe rẽ trên RoundaboutHD}
-Bảng~\ref{tab:round-native} đối chiếu nhịp gốc và một phần ba nhịp gốc ở cùng ngưỡng vào 0,10, đồng thời báo lại nhóm xe rẽ. Ở nhịp gốc, HOTA KF là 47,47\%, cao hơn ba bộ lọc phi tuyến. Ở nhịp thưa, cả ba bộ lọc phi tuyến cao hơn KF 0,65--0,77 điểm. Trong nhóm rẽ, KF có ít IDSW hơn cả ba bộ lọc phi tuyến ở cả hai nhịp: nhịp gốc là 31 so với 32,67--44, nhịp thưa là 77 so với 83,33--86. Các bộ lọc phi tuyến giảm nhẹ FN ở nhóm rẽ nhịp thưa, nhưng không giảm đổi ID. Kết quả vì vậy phụ thuộc cả nhịp lấy mẫu và chỉ số, chưa xác lập lợi thế chung cho mọi đoạn rẽ.
-
-\input{bang/05-round-native}
-
-Bảng~\ref{tab:round-prediction} báo sai số tâm dự đoán trước khi dùng phát hiện của khung hiện tại. Phép đo giữ cùng tập khung--đối tượng cho cả bốn bộ lọc và ba seed PF trong mỗi nhịp.
-\input{bang/05-round-prediction}
-Ở nhịp thưa, sai số tâm trung bình trên mẫu chung của toàn cảnh là 25,79 pixel với KF và 21,73--21,95 pixel với ba bộ lọc phi tuyến. Riêng nhóm rẽ, các giá trị tương ứng là 30,11 và 28,69--29,41 pixel. Tuy sai số tâm nhỏ hơn, số lần đổi ID của nhóm rẽ không giảm; dự đoán chính xác hơn chưa bảo đảm liên kết đúng danh tính. Sai số này xét các quỹ đạo đã được ghép ở khung trước và còn có dự đoán; các trường hợp chưa tạo được quỹ đạo không nằm trong mẫu. Vì vậy, nó bổ sung cho HOTA và FN toàn tập, không đại diện cho toàn bộ hộp nhãn hoặc các đoạn mất dấu dài.
-
-
-\subsection{Ngưỡng đầu vào và hai bước liên kết}
+\subsection{Ngưỡng điểm phát hiện và hai bước liên kết}
 Bảng~\ref{tab:two-stage} đối chiếu bốn bộ lọc khi nhóm thấp rỗng và khi giữ lại hộp điểm thấp.
 \input{bang/05-two-stage}
 Bật hai bước làm HOTA tăng trên BDD, RoundaboutHD, FastTracker và HELMET, nhưng giảm trên UA và SVMOT. Trên SVMOT, mức giảm là 1,48--2,08 điểm; số báo nhầm tăng ở cả sáu tập. Thay ngưỡng vì vậy được đánh giá cùng tác động lên FN và FP.
 
+\subsection{Cách đặt nhiễu cho bộ lọc}\label{sec:noise-settings}\label{sec:post-sensitivity}
 Các đối chứng bổ sung sau phép so chính được trình bày trong Bảng~\ref{tab:controls}. Ba tập BDD100K, UA-DETRAC và HELMET dùng đúng cache, nhãn chuẩn và bộ chấm hiện hành. Sáu lượt bộ lọc được chạy lại với điểm tiền lọc trên $0{,}10$; nhánh KF dùng nhiễu cố định $R_0$ giữ điểm tiền lọc trên $0{,}25$. Các dòng ngưỡng 0,10 trùng kết quả hai bước mới; các dòng nhiễu cố định 0,25 là đối chứng riêng.
 \input{bang/05-controls}
 Với KF, hạ điểm tiền lọc từ $0{,}25$ xuống $0{,}10$ làm HOTA tăng 0,21 điểm trên BDD100K và 0,67 điểm trên HELMET, nhưng giảm 0,31 điểm trên UA-DETRAC. Cả ba tập đều giảm FN và tăng FP. Ở điểm tiền lọc $0{,}25$, dùng $R(c)$ thay cho $R_0$ làm HOTA tăng lần lượt 3,41; 1,11 và 2,30 điểm trên BDD100K, UA-DETRAC và HELMET. Mức thay đổi này lớn hơn chênh lệch giữa các bộ lọc trong từng tập của phép so chính; cả bốn bộ lọc trong phép so chính đều đã dùng chung quy tắc $R(c)$.
 
-\subsection{Khởi tạo quỹ đạo trên HELMET}
-Trên HELMET, hạ riêng ngưỡng tạo quỹ đạo xuống $0{,}10$ trong khi giữ ngưỡng nhóm cao $0{,}25$ cho đầu ra trùng với KF ở cùng điểm tiền lọc. Nguyên nhân nằm ở quy tắc khởi tạo của ByteTrack: chỉ các hộp còn lại từ nhóm điểm cao được xét tạo quỹ đạo mới. Vì vậy, hai nhánh tiếp theo giữ ngưỡng nhóm cao cùng bằng $0{,}10$ và chỉ thay ngưỡng tạo quỹ đạo, như Bảng~\ref{tab:helmet-birth}.
-\input{bang/05-helmet-birth}
-Hạ ngưỡng tạo quỹ đạo làm FN giảm 606, nhưng FP tăng 1\,922 và IDSW tăng 187; HOTA giảm 0,39 điểm. Trên các nhánh đã thử, cho thêm hộp điểm thấp khởi tạo chưa cải thiện chất lượng tổng thể. Truy vết đầu ra ở Bảng~\ref{tab:helmet-trace} cho thấy nhiều hộp đã tạo quỹ đạo nhưng chưa qua xác nhận; việc hạ ngưỡng tạo quỹ đạo vẫn làm tăng báo nhầm và giảm HOTA trong đối chứng đã thử.
+Khảo sát sàn nhiễu đo và số hạt PF ở mục này và Mục~\ref{sec:pf-particles} (\hyperref[exp:post-sensitivity]{TN14}) giữ nguyên cache phát hiện, nhãn và bộ chấm trên sáu tập. Ngưỡng tiền lọc là 0,10, ngưỡng nhóm cao là 0,25; RoundaboutHD lấy một khung trong mỗi ba khung gốc. Cấu hình nhiễu theo bước của phép so chính được giữ nguyên. Chỉ một trong hai thành phần được thay trong mỗi nhánh: sàn của nhiễu đo hoặc số hạt PF. Các nhánh mới gồm 8\,046 lượt tracking, tổng 2\,776\,374 khung xử lý; các điểm sàn 0,05 và PF100 dùng lại kết quả chính đã kiểm đối chiếu.
 
-Sáu tập dùng chung một checkpoint, nhưng lớp được đánh giá và loại camera khác nhau, nên thứ hạng bộ lọc chỉ so được trong từng tập. Dữ liệu đã tham gia phát triển cấu hình, số nguồn camera hữu hạn và một số nhóm ít sự kiện làm hạn chế khả năng suy rộng. Bootstrap chỉ mô tả dao động trên dữ liệu đã có, chưa tính hết ảnh hưởng của việc dùng dữ liệu để chọn cấu hình.
-\subsection{Lịch sử phát triển và ngân sách hiệu chỉnh}
-Các cấu hình trong khảo sát ban đầu được tổng hợp trong Bảng~\ref{tab:historical-candidates}.
-\input{bang/05-history-budget}
-Các bộ lọc có mức độ phát triển khác nhau. Bảy nhánh PF còn thay đổi liên kết, nên không thuộc phép so chỉ thay bộ lọc. Các nhánh này không được dùng thay cấu hình trong bảng kết quả chính. Việc giữ cùng đầu vào phát hiện và liên kết trong mỗi phép đánh giá chưa tách được ảnh hưởng của lịch sử chọn phương án.
-Một đối chứng bổ sung cho mỗi bộ lọc cùng ngân sách bốn ứng viên trên 12 video UA-DETRAC train, gồm 16\,919 khung. Bộ phát hiện mixed5 hiện hành được chạy lại để tạo cache riêng cho tập này. Hệ số nhiễu vận tốc cơ sở được nhân lần lượt với $0{,}5$, $1$, $2$ và $4$; các ngưỡng liên kết, nhiễu đo và cấu hình còn lại được giữ nguyên. Hệ số này tham gia cả nhiễu quá trình và khởi tạo, nên phép so xét điều chỉnh chung hai thành phần đó. Bảng~\ref{tab:calibration-dev} báo toàn bộ ứng viên, gồm cả các nhánh cho điểm thấp hơn mặc định.
+Với nhiễu đo $R_{\epsilon}(c)=\max(1-c,\epsilon)R_0$, ba mức sàn được xét là $\epsilon\in\{0{,}05;0{,}10;0{,}20\}$. KF, EKF, UKF cùng thay sàn theo quy tắc này; PF giữ 100 hạt và ba seed. Bảng~\ref{tab:r-floor} báo đủ ba mức trên từng tập và bộ lọc.
+\input{bang/05-r-floor}
+Biên độ HOTA quan sát lớn nhất là 0,57 điểm phần trăm, ở PF trên BDD100K. Trên BDD100K, tăng sàn từ 0,05 lên 0,20 làm HOTA của cả bốn bộ lọc giảm 0,51--0,57 điểm; PF giảm từ 48,41\% xuống 47,84\%. Trên RoundaboutHD và HELMET, mức 0,20 cũng thấp hơn 0,05 ở cả bốn bộ lọc. Chiều thay đổi khác nhau trên FastTracker và SVMOT: chẳng hạn, PF trên SVMOT đạt 44,60\% ở sàn 0,20 so với 44,37\% ở sàn 0,05. Đây là các điểm quan sát trên lưới đã thử, chưa có khoảng tin cậy riêng cho chênh lệch giữa các mức sàn.
+
+Kết quả cho thấy lựa chọn sàn có thể ảnh hưởng đến HOTA và mức cho điểm quan sát lớn nhất thay đổi theo tập, bộ lọc. Hệ số sàn vì vậy cần được xét khi hiệu chỉnh mô hình nhiễu trên tập phát triển; ba mức khảo sát chưa thay thế việc hiệu chuẩn điểm tin cậy thành độ bất định định vị. Cấu hình chính không được chọn lại từ các điểm test này.
+
+Đối chứng lựa chọn hệ số nhiễu vận tốc theo quy trình ở Mục~\ref{sec:experiment-design} được tổng hợp trong Bảng~\ref{tab:calibration-dev}; bảng giữ toàn bộ ứng viên, kể cả các nhánh cho điểm thấp hơn mặc định.
 \input{bang/05-calibration-dev}
 Tập phát triển cho lựa chọn hệ số 0,5 với KF và hệ số 1 với EKF, UKF, PF. Cấu hình được chọn theo HOTA gộp trên tập phát triển và khóa trước khi chạy BDD test200 cùng UA test40. Bảng~\ref{tab:calibration-test} trình bày kết quả test của các lựa chọn này.
 \input{bang/05-calibration-test}
@@ -41,9 +27,7 @@ Trên BDD100K, KF sau hiệu chỉnh có HOTA 47,39\%, so với 48,08\% của c�
 
 Hệ số chọn trên tập phát triển giúp KF tăng nhẹ HOTA trên UA-DETRAC nhưng giảm trên BDD100K; kết quả này được giữ nguyên, không dùng để chọn lại hệ số sau test. Ngân sách bổ sung bằng nhau mới áp dụng cho một hệ số, chưa cân bằng toàn bộ lịch sử phát triển hoặc khảo sát mọi tham số của từng bộ lọc. Các tập test cũng đã được quan sát trước đối chứng này; kết quả được giữ riêng với bảng chính và chưa được coi là kiểm chứng trên dữ liệu hoàn toàn mới.
 
-Việc thiếu hộp phát hiện là một giới hạn rõ trong các cảnh che khuất và theo dõi xe máy. Mô hình chuyển động khó bù đầy đủ quan sát bị thiếu trước khi khởi tạo hoặc hiệu chỉnh quỹ đạo.
-
-\subsection{Nhiễu quá trình theo khoảng thời gian}\label{sec:q-time}
+\phantomsection\label{sec:q-time}
 Đối chứng chuẩn hóa thời gian (\hyperref[exp:qtime]{TN13}) dùng nhiễu gia tốc trắng liên tục. Với vị trí $p$ và vận tốc $v$ tính theo giây, hiệp phương sai gia số trong khoảng $\Delta t$ là \cite{sarkka_solin2019}
 \[
 Q_{pv}(\Delta t)=q\begin{bmatrix}
@@ -67,23 +51,23 @@ Bảng~\ref{tab:qtime-round} đối chiếu bốn nhịp ảnh RoundaboutHD vớ
 \input{bang/05-qtime-round}
 Ở một phần ba nhịp gốc, KF đạt HOTA 44,98\%, cao hơn EKF 44,29\%, UKF 44,49\% và PF 44,90\%. Ba bộ lọc phi tuyến vẫn ít đổi ID hơn KF, nhưng kết quả HOTA không còn cùng chiều với cấu hình theo bước. Ở nhịp gốc, EKF và UKF cao hơn KF về HOTA, còn PF gần bằng KF.  Thí nghiệm này bổ sung kiểm tra độ nhạy của mô hình theo thời gian; các tập đã được khảo sát trước và không được dùng để chọn lại cặp mật độ phổ sau khi chấm.
 
-
-\subsection{Độ nhạy sàn nhiễu đo và ngân sách hạt}\label{sec:post-sensitivity}
-Khảo sát bổ sung sau bảo vệ (\hyperref[exp:post-sensitivity]{TN14}) giữ nguyên cache phát hiện, nhãn và bộ chấm trên sáu tập. Ngưỡng tiền lọc là 0,10, ngưỡng nhóm cao là 0,25; RoundaboutHD lấy một khung trong mỗi ba khung gốc. Cấu hình nhiễu theo bước của phép so chính được giữ nguyên. Chỉ một trong hai thành phần được thay trong mỗi nhánh: sàn của nhiễu đo hoặc số hạt PF. Các nhánh mới gồm 8\,046 lượt tracking, tổng 2\,776\,374 khung xử lý; các điểm sàn 0,05 và PF100 dùng lại kết quả chính đã kiểm đối chiếu.
-
-Với nhiễu đo $R_{\epsilon}(c)=\max(1-c,\epsilon)R_0$, ba mức sàn được xét là $\epsilon\in\{0{,}05;0{,}10;0{,}20\}$. KF, EKF, UKF cùng thay sàn theo quy tắc này; PF giữ 100 hạt và ba seed. Bảng~\ref{tab:r-floor} báo đủ ba mức trên từng tập và bộ lọc.
-\input{bang/05-r-floor}
-Biên độ HOTA quan sát lớn nhất là 0,57 điểm phần trăm, ở PF trên BDD100K. Trên BDD100K, tăng sàn từ 0,05 lên 0,20 làm HOTA của cả bốn bộ lọc giảm 0,51--0,57 điểm; PF giảm từ 48,41\% xuống 47,84\%. Trên RoundaboutHD và HELMET, mức 0,20 cũng thấp hơn 0,05 ở cả bốn bộ lọc. Chiều thay đổi khác nhau trên FastTracker và SVMOT: chẳng hạn, PF trên SVMOT đạt 44,60\% ở sàn 0,20 so với 44,37\% ở sàn 0,05. Đây là các điểm quan sát trên lưới đã thử, chưa có khoảng tin cậy riêng cho chênh lệch giữa các mức sàn.
-
-Kết quả cho thấy lựa chọn sàn có thể ảnh hưởng đến HOTA và mức cho điểm quan sát lớn nhất thay đổi theo tập, bộ lọc. Hệ số sàn vì vậy cần được xét khi hiệu chỉnh mô hình nhiễu trên tập phát triển; ba mức khảo sát chưa thay thế việc hiệu chuẩn điểm tin cậy thành độ bất định định vị. Cấu hình chính không được chọn lại từ các điểm test này.
-
-Đối chứng ngân sách chỉ thay số hạt PF thành 25 hoặc 50, giữ sàn 0,05 và ba seed 0, 1, 2. Bảng~\ref{tab:pf-particles} đối chiếu với PF100 trên cùng sáu tập.
+\subsection{Số hạt PF và ảnh hưởng đến tốc độ, chất lượng}\label{sec:pf-particles}\label{sec:nano-pf-budget}
+Trên PC, đối chứng chỉ thay số hạt PF thành 25 hoặc 50, giữ sàn 0,05 và ba seed 0, 1, 2. Bảng~\ref{tab:pf-particles} đối chiếu với PF100 trên cùng sáu tập.
 \input{bang/05-pf-particles}
 So với PF100, HOTA trung bình của PF25 thay đổi từ $-0{,}11$ đến $+0{,}03$ điểm phần trăm; PF50 từ $-0{,}08$ đến $+0{,}03$ điểm. Trên RoundaboutHD, cả hai ngân sách thấp hơn đều giảm HOTA và tăng IDSW: PF25 tăng 10 lần đổi ID, PF50 tăng 11,67 lần theo trung bình ba seed. Trên HELMET, PF25 có HOTA tăng nhẹ nhưng IDSW cũng tăng 12. Các thay đổi về HOTA và đổi ID vì vậy cần được đọc cùng nhau.
 
 Giá trị trung bình chưa mô tả hết dao động theo seed. Trên SVMOT, tập chỉ có chín chuỗi, biên độ HOTA quan sát qua ba seed là 0,41 điểm ở 25 hạt, 0,50 điểm ở 50 hạt và 0,10 điểm ở 100 hạt. Các khoảng này là min--max của ba lần chạy, không phải khoảng tin cậy. Số liệu từng seed và các chỉ số còn lại được giữ trong hồ sơ kết quả; khảo sát không chứng minh một ngân sách luôn tốt hơn trên dữ liệu mới.
 
-Phép so trên PC dùng ngưỡng 0,10 và không cung cấp số đo tốc độ Nano. Chất lượng và tốc độ PF trên đúng các đoạn Nano ở ngưỡng 0,25 được đối chiếu riêng trong Mục~\ref{sec:nano-pf-budget}.
+Phép so trên PC dùng ngưỡng 0,10 và không cung cấp số đo tốc độ Nano. Chất lượng và tốc độ PF trên đúng các đoạn Nano ở ngưỡng 0,25 được đối chiếu riêng trong phần tiếp theo.
+
+Khảo sát bổ sung sau bảo vệ chỉ thay số hạt ở các mức 25, 50 và 100. Mỗi mức dùng ba seed trên đúng 80 đoạn của phép đo Nano, tổng cộng 720 lượt trong cùng một lần khởi động. PF100 được đo lại cùng hai mức số hạt thấp hơn. Thứ tự chín tổ hợp mức số hạt và seed được xoay theo đoạn; đầu vào, engine M3, quy tắc nhiễu đo và các tham số liên kết giữ nguyên. Mỗi lượt xử lý 150 khung, bỏ 25 khung đầu khi tính tốc độ; chất lượng chấm trên cả đoạn.
+\input{bang/05-nano-pf-budget-speed}
+\input{bang/05-nano-pf-budget-quality}
+So với PF100, chênh lệch HOTA của PF25 trên các đoạn BDD và UA lần lượt là $+0,04$ và $-0,01$ điểm; PF50 là $-0,05$ và $-0,04$ điểm. Các điểm chất lượng được chấm riêng từng seed trước khi lấy trung bình.
+
+FPS nhỏ nhất theo đoạn sau khi gộp ba seed là 9,55 với 25 hạt; 9,34 với 50 hạt; 8,56 với 100 hạt. Số đoạn dưới 15 FPS tương ứng là 8; 9; 10. Đây là tốc độ xử lý trung bình của từng đoạn JPEG đặt sẵn trong bộ nhớ tạm. Nó chưa bảo đảm mọi khung đáp ứng hạn thời gian hoặc mô tả trọn đường thu nhận camera và truyền dữ liệu.
+
+Ba mức số hạt được so trên dữ liệu đã dùng trong phát triển; các điểm quan sát không kèm khoảng tin cậy mới và không dùng để chọn lại cấu hình chính trên test. Xung được điều chỉnh động; thứ tự xoay giúp phân bố các cấu hình trong lượt đo nhưng chưa tách hết ảnh hưởng của thời gian, nhiệt độ, tải nền và trạng thái bộ nhớ. Kết quả trên sáu tập với ngưỡng 0,10 được trình bày ở phần trước của mục này.
 
 \section{Thảo luận}
 Hai bước liên kết tận dụng được hộp điểm thấp, giúp giảm FN nhưng làm tăng FP ở cả sáu tập. Khoảng cách giữa các bộ lọc phụ thuộc tập và chỉ số: trên BDD, ba bộ lọc phi tuyến ít đổi ID hơn KF nhưng bỏ sót nhiều hơn; trên SVMOT, cả ba có HOTA cao hơn KF dù ngưỡng mới làm điểm của mọi cấu hình giảm so với lần chạy cũ.
@@ -92,4 +76,8 @@ Trên RoundaboutHD, việc giữ một khung trong ba khung gốc làm khoảng 
 
 Đối chứng tại cùng ngưỡng 0,25 cho thấy dùng $R(c)$ thay nhiễu cố định giúp KF tăng HOTA 3,41 điểm trên BDD, 1,11 điểm trên UA và 2,30 điểm trên HELMET. Mức này lớn hơn nhiều chênh lệch giữa các bộ lọc. Điểm tin cậy tác động trực tiếp đến từng bước hiệu chỉnh; vì vậy lợi ích của $R(c)$ được tách khỏi tác động của việc thay mô hình chuyển động.
 
-Trên Nano, ba nhóm tối ưu nâng FPS từ 10,81 lên 28,65. UKF và PF100 giảm FPS trung bình khoảng 11\% và 20\% so với KF; có 7 và 10 đoạn dưới 15 FPS. Các cảnh khó vì vậy không được mô tả đầy đủ bằng tốc độ trung bình. Đối chứng khóa xung và ngân sách hạt ở Mục~\ref{sec:ket-qua-nano} bổ sung số đo cho chi phí triển khai. Khảo sát sàn nhiễu ở Mục~\ref{sec:post-sensitivity} ghi nhận biên độ HOTA tối đa 0,57 điểm; quy tắc nhiễu đo vì vậy cần được hiệu chỉnh trên tập phát triển.
+Trên Nano, ba nhóm tối ưu nâng FPS từ 10,81 lên 28,65. UKF và PF100 giảm FPS trung bình khoảng 11\% và 20\% so với KF; có 7 và 10 đoạn dưới 15 FPS. Các cảnh khó vì vậy không được mô tả đầy đủ bằng tốc độ trung bình. Đối chứng khóa xung ở Mục~\ref{sec:ket-qua-nano} và khảo sát số hạt ở Mục~\ref{sec:pf-particles} bổ sung số đo cho chi phí triển khai. Khảo sát sàn nhiễu ở Mục~\ref{sec:post-sensitivity} ghi nhận biên độ HOTA tối đa 0,57 điểm; quy tắc nhiễu đo vì vậy cần được hiệu chỉnh trên tập phát triển.
+
+Sáu tập dùng chung một checkpoint, nhưng lớp được đánh giá và loại camera khác nhau, nên thứ hạng bộ lọc chỉ so được trong từng tập. Dữ liệu đã tham gia phát triển cấu hình, số nguồn camera hữu hạn và một số nhóm ít sự kiện làm hạn chế khả năng suy rộng. Bootstrap chỉ mô tả dao động trên dữ liệu đã có, chưa tính hết ảnh hưởng của việc dùng dữ liệu để chọn cấu hình.
+
+Việc thiếu hộp phát hiện là một giới hạn rõ trong các cảnh che khuất và theo dõi xe máy. Mô hình chuyển động khó bù đầy đủ quan sát bị thiếu trước khi khởi tạo hoặc hiệu chỉnh quỹ đạo.

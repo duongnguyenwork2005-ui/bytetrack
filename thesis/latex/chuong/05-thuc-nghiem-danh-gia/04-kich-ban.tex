@@ -23,6 +23,14 @@ Hình~\ref{fig:re-id-duy-tri} minh họa một trường hợp giữ ID khi xe �
 \end{minipage}\par\smallskip
 KF chuyển ID 4766 sang 4947; EKF, UKF và PF giữ nguyên ID qua ba khung được trích. Trong 11 khung 8\,479--8\,489, KF đổi ID một lần, các cấu hình còn lại không đổi ID; không cấu hình nào bỏ sót xe. Đây là ví dụ từ lần chạy ngưỡng 0,25, được chọn sau khi xem đầu ra test của \hyperref[exp:dc-kichban]{TN8}; kết quả tổng thể được đánh giá trên toàn video.
 
+Bảng~\ref{tab:round-native} đối chiếu nhịp gốc và một phần ba nhịp gốc ở cùng ngưỡng vào 0,10, đồng thời báo lại nhóm xe rẽ. Ở nhịp gốc, HOTA KF là 47,47\%, cao hơn ba bộ lọc phi tuyến. Ở nhịp thưa, cả ba bộ lọc phi tuyến cao hơn KF 0,65--0,77 điểm. Trong nhóm rẽ, KF có ít IDSW hơn cả ba bộ lọc phi tuyến ở cả hai nhịp: nhịp gốc là 31 so với 32,67--44, nhịp thưa là 77 so với 83,33--86. Các bộ lọc phi tuyến giảm nhẹ FN ở nhóm rẽ nhịp thưa, nhưng không giảm đổi ID. Kết quả vì vậy phụ thuộc cả nhịp lấy mẫu và chỉ số, chưa xác lập lợi thế chung cho mọi đoạn rẽ.
+
+\input{bang/05-round-native}
+
+Bảng~\ref{tab:round-prediction} báo sai số tâm dự đoán trước khi dùng phát hiện của khung hiện tại. Phép đo giữ cùng tập khung--đối tượng cho cả bốn bộ lọc và ba seed PF trong mỗi nhịp.
+\input{bang/05-round-prediction}
+Ở nhịp thưa, sai số tâm trung bình trên mẫu chung của toàn cảnh là 25,79 pixel với KF và 21,73--21,95 pixel với ba bộ lọc phi tuyến. Riêng nhóm rẽ, các giá trị tương ứng là 30,11 và 28,69--29,41 pixel. Tuy sai số tâm nhỏ hơn, số lần đổi ID của nhóm rẽ không giảm; dự đoán chính xác hơn chưa bảo đảm liên kết đúng danh tính. Sai số này xét các quỹ đạo đã được ghép ở khung trước và còn có dự đoán; các trường hợp chưa tạo được quỹ đạo không nằm trong mẫu. Vì vậy, nó bổ sung cho HOTA và FN toàn tập, không đại diện cho toàn bộ hộp nhãn hoặc các đoạn mất dấu dài.
+
 \subsection{Theo dõi khi che khuất trên FastTracker và SVMOT}
 Hình~\ref{fig:fasttrack-svmot-toan-canh} minh họa cảnh giao thông trong hai tập FastTracker và SVMOT.
 \par\smallskip\noindent\begin{minipage}{\textwidth}\centering
@@ -88,3 +96,7 @@ Phân tích bổ sung trên 54\,529 hộp nhãn HELMET dùng ghép một--một 
 Bảng~\ref{tab:helmet-trace} phân nhóm các trường hợp có phát hiện ghép với nhãn nhưng chưa có đầu ra KF ghép đúng, bằng cách ghi lại các bước tạo, cập nhật và gộp quỹ đạo. Đầu ra tracking trên cả 182 clip được đối chiếu khớp với lần chạy ngưỡng 0,25 dùng cho đối chứng.
 \input{bang/05-helmet-trace}
 Trong 12\,514 trường hợp ở ngưỡng phát hiện trên 0,10, có 5\,804 hộp bị tiền lọc loại và 6\,107 hộp đã tạo quỹ đạo nhưng còn chờ xác nhận. Hai nhóm này chiếm phần lớn chênh lệch giữa phát hiện và đầu ra KF. Với các hộp điểm trên 0,25, nhóm chờ xác nhận chiếm 6\,476 trong 7\,149 trường hợp. Đây là trạng thái ghi nhận trong lần chạy gốc; tác động khi thay ngưỡng được đánh giá bằng các đối chứng ở Bảng~\ref{tab:helmet-birth}.
+
+Trên HELMET, hạ riêng ngưỡng tạo quỹ đạo xuống $0{,}10$ trong khi giữ ngưỡng nhóm cao $0{,}25$ cho đầu ra trùng với KF ở cùng điểm tiền lọc. Nguyên nhân nằm ở quy tắc khởi tạo của ByteTrack: chỉ các hộp còn lại từ nhóm điểm cao được xét tạo quỹ đạo mới. Vì vậy, hai nhánh tiếp theo giữ ngưỡng nhóm cao cùng bằng $0{,}10$ và chỉ thay ngưỡng tạo quỹ đạo, như Bảng~\ref{tab:helmet-birth}.
+\input{bang/05-helmet-birth}
+Hạ ngưỡng tạo quỹ đạo làm FN giảm 606, nhưng FP tăng 1\,922 và IDSW tăng 187; HOTA giảm 0,39 điểm. Trên các nhánh đã thử, cho thêm hộp điểm thấp khởi tạo chưa cải thiện chất lượng tổng thể. Truy vết đầu ra ở Bảng~\ref{tab:helmet-trace} cho thấy nhiều hộp đã tạo quỹ đạo nhưng chưa qua xác nhận; việc hạ ngưỡng tạo quỹ đạo vẫn làm tăng báo nhầm và giảm HOTA trong đối chứng đã thử.
