@@ -1,4 +1,4 @@
-\section{So sánh các cấu hình theo dõi trên BDD100K và UA-DETRAC}
+\section{So sánh chất lượng theo dõi của các bộ lọc}\label{sec:filter-comparison}
 Bảng~\ref{tab:full-common} trình bày SORT, ByteTrack--KF với nhiễu cố định và bốn cấu hình ByteTrack dùng $R(c)$. Phép so bộ lọc dùng chung điểm tiền lọc trên $0{,}10$ và hai bước liên kết. SORT và KF $R_0$ giữ ngưỡng $0{,}25$ của đối chứng ban đầu; so sánh hai bộ theo dõi bao gồm khác biệt về liên kết, thời gian giữ quỹ đạo và nhiễu đo.
 \input{bang/05-full-common}
 Trên BDD, EKF và PF có HOTA cao hơn KF lần lượt 0,18 và 0,12 điểm, với khoảng bootstrap dương. UKF thấp hơn KF 0,04 điểm nhưng khoảng chênh lệch chứa không. Trên UA, EKF và UKF cao hơn KF 0,29 và 0,33 điểm, với khoảng dương; khoảng chênh lệch của PF chứa không. Chi tiết được trình bày trong Bảng~\ref{tab:bootstrap-quality}.
@@ -18,3 +18,7 @@ Trên BDD, EKF, UKF và PF ít đổi ID hơn KF lần lượt 530; 337 và 806,
 Ở ngưỡng $0{,}25$, HOTA tăng từ 41,76\% của SORT lên 44,67\% của ByteTrack--KF $R_0$ và 48,08\% của KF dùng $R(c)$ trên BDD; trên UA, ba mốc tương ứng là 59,44\%, 61,31\% và 62,42\%. Cả cách liên kết/quản lý quỹ đạo và nhiễu đo đều góp phần vào khoảng cách này. Lần chạy hai bước cho KF 48,29\% trên BDD và 62,11\% trên UA; thay ngưỡng không cải thiện đồng đều mọi tập.
 
 Độ biến thiên qua ba seed của PF được tổng hợp trong Bảng~\ref{tab:pf-seeds}. Các điểm quan sát và thứ hạng được xem xét cùng khoảng tin cậy thay vì dùng riêng thứ hạng để kết luận về bộ lọc.
+
+Bảng~\ref{tab:bootstrap-quality} tổng hợp chênh lệch HOTA và IDF1 so với KF trên năm tập, tính từ 5\,000 mẫu bootstrap ghép cặp theo video.
+\input{bang/05-bootstrap-quality}
+Trên BDD, khoảng HOTA của EKF và PF dương, còn UKF chứa không. Trên UA, EKF và UKF dương, còn PF chứa không. Trên FastTracker, UKF và PF dương, còn EKF chứa không. Trên SVMOT, cả ba khoảng đều dương. Trên HELMET, EKF và PF dương, còn UKF chứa không. Các khoảng này mô tả phép lấy mẫu lại video hiện có, chưa tính quá trình lựa chọn cấu hình.

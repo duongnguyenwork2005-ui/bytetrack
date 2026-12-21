@@ -6,7 +6,7 @@
 |---|---|
 | Chạy video và xem hộp/ID | [Colab](COLAB.md) hoặc [cài PC](CAI_DAT.md), video cá nhân, checkpoint phát hành |
 | Đọc/biên dịch khóa luận | PDF hoặc nguồn trong `thesis/latex`, XeLaTeX + BibTeX |
-| Đọc và phát triển phần huấn luyện, đánh giá, Jetson | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/research-source.zip), giải nén vào thư mục riêng |
+| Đọc và phát triển phần huấn luyện, đánh giá, Jetson | [research-source.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.2-structure-2026/research-source.zip), giải nén vào thư mục riêng |
 | Chấm lại HOTA/IDF1 toàn tập | Mã nghiên cứu, toàn bộ dữ liệu/nhãn hợp lệ, đúng manifest/split, checkpoint, giao thức từng phép đo |
 | Đo lại tốc độ Nano | Jetson Nano, stack tương ứng, ONNX/engine dựng trên thiết bị, ảnh và thứ tự/warm-up của phép đo |
 
@@ -61,4 +61,8 @@ Engine TensorRT phụ thuộc thiết bị và phiên bản, không có engine d
 
 ## Bổ sung review v2
 
-Hồ sơ đo và chấm bổ sung: [review-v2-evidence.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.1-review-v2-2026/review-v2-evidence.zip). Nano PF25/50/100: 720 lượt, 80 đoạn, ba seed; 96 lượt xung là tập con tám đoạn khác. PC: 8.046 lượt tracking mới, 108 nhóm chấm. Cấu hình chính và notebook thử vẫn giữ; PF100 mới chỉ đối chứng ngân sách, không phải đo lại KF trong cùng chiến dịch. Cần tải dữ liệu/nhãn gốc và sửa đường dẫn để tái lập nghiên cứu. Bản công bố chưa phải bản sao lưu toàn dự án.
+Hồ sơ đo và chấm bổ sung: [review-v2-evidence.zip](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/download/v1.2-structure-2026/review-v2-evidence.zip). Nano PF25/50/100: 720 lượt, 80 đoạn, ba seed; 96 lượt xung là tập con tám đoạn khác. PC: 8.046 lượt tracking mới, 108 nhóm chấm. Cấu hình chính và notebook thử vẫn giữ; PF100 mới chỉ đối chứng ngân sách, không phải đo lại KF trong cùng chiến dịch. Cần tải dữ liệu/nhãn gốc và sửa đường dẫn để tái lập nghiên cứu. Bản công bố chưa phải bản sao lưu toàn dự án.
+
+## Bản trình bày v1.2
+
+Quyển đã gộp và đổi tên các mục 5.4, 5.5 để dễ đọc: đánh giá Jetson Nano và ảnh hưởng tham số theo dõi. Một số nội dung chuyển về phần so sánh, kịch bản và phụ lục. Công thức, số đo, bảng kết quả, mã chạy và slide giữ bản v1.1. [Bản review v2 trước khi sắp xếp](https://github.com/duongnguyenwork2005-ui/bytetrack/releases/tag/v1.1-review-v2-2026) vẫn được lưu.
